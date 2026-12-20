@@ -65,7 +65,7 @@ export default function Footer() {
       <div className="mx-auto max-w-7xl px-6">
         <div className="grid gap-12 md:grid-cols-12">
           <div className="md:col-span-3">
-            <Logo size={150} />
+            <Logo size={150} lazy />
             <p className="mt-5 text-sm leading-relaxed text-[#1a2560]/70 max-w-xs">
               {settings.footerAbout}
             </p>
@@ -92,6 +92,29 @@ export default function Footer() {
                   </a>
                 ))}
             </div>
+            {(settings.customLinks ?? []).filter((l) => l.url.trim()).length > 0 && (
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                {(settings.customLinks ?? [])
+                  .filter((l) => l.url.trim())
+                  .map((l) => (
+                    <a
+                      key={l.id}
+                      href={socialUrl(l.url, "https://")}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={l.label || l.url}
+                      title={l.label || l.url}
+                      className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-white p-2 ring-1 ring-[#f7a1a6]/30 hover:bg-[#fde2e3] hover:scale-110 transition"
+                    >
+                      {l.icon ? (
+                        <img src={l.icon} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                      ) : (
+                        <span className="text-sm font-medium text-[#d9101f]">{(l.label || "•").slice(0, 1).toUpperCase()}</span>
+                      )}
+                    </a>
+                  ))}
+              </div>
+            )}
             {settings.igHandle && (
               <a
                 href={socialUrl(settings.igHandle, "https://www.instagram.com/")}

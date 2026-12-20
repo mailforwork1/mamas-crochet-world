@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../auth";
-import { useCatalog, type Catalog, type Settings } from "../catalog";
-import { SUPABASE_URL, sbHeaders, sbError } from "../supabase";
+import { useCatalog, type Catalog, type Settings, type SocialLink } from "../catalog";
+import { SUPABASE_URL, sbHeaders, sbError, storagePublicUrl, supabaseConfigured } from "../supabase";
 import { waLink } from "../utils/contact";
 import { useRouter } from "../router";
 import { formatPrice } from "../utils/cn";
@@ -199,9 +199,12 @@ const inputCls =
 function ImagePicker({
   value,
   onChange,
+  maxSize,
 }: {
   value: string;
   onChange: (v: string) => void;
+  /** longest side in px the photo is shrunk to before upload (smaller = faster site) */
+  maxSize?: number;
 }) {
   const { uploadImage } = useCatalog();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -212,7 +215,7 @@ function ImagePicker({
     setBusy(true);
     setErr("");
     try {
-      onChange(await uploadImage(f));
+      onChange(await uploadImage(f, { maxSize }));
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Upload failed.");
     } finally {
@@ -234,7 +237,7 @@ function ImagePicker({
           value={value.startsWith("data:") ? "(uploaded image)" : value}
           onChange={(e) => onChange(e.target.value)}
           readOnly={value.startsWith("data:")}
-          placeholder="/images/your-photo.jpg  or  https://…"
+          placeholder="/images/your-photo.webp  or  https://…"
           className={inputCls}
         />
         <div className="flex gap-2">
@@ -726,9 +729,11 @@ function CategoriesTab() {
 type StrKey = { [K in keyof Settings]: Settings[K] extends string ? K : never }[keyof Settings];
 
 function SettingsTab() {
-  const { settings, updateSettings, catalog, importCatalog, resetAll } = useCatalog();
+  const { settings, updateSettings, catalog, importCatalog, resetAll, refreshShareImage } = useCatalog();
   const fileRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState("");
+  const [shareMsg, setShareMsg] = useState("");
+  const [shareBust, setShareBust] = useState(() => Date.now());
 
   const exportJson = () => {
     const blob = new Blob([JSON.stringify(catalog, null, 2)], { type: "application/json" });
@@ -775,11 +780,19 @@ function SettingsTab() {
       />
     </Field>
   );
-  const image = (k: StrKey, label: string) => (
+  const image = (k: StrKey, label: string, maxSize = 1400) => (
     <Field label={label}>
-      <ImagePicker value={settings[k]} onChange={(v) => updateSettings({ [k]: v } as Partial<Settings>)} />
+      <ImagePicker
+        value={settings[k]}
+        maxSize={maxSize}
+        onChange={(v) => updateSettings({ [k]: v } as Partial<Settings>)}
+      />
     </Field>
   );
+  const links = settings.customLinks ?? [];
+  const setLinks = (next: SocialLink[]) => updateSettings({ customLinks: next });
+  const patchLink = (id: string, change: Partial<SocialLink>) =>
+    setLinks(links.map((l) => (l.id === id ? { ...l, ...change } : l)));
   const toggle = (k: "heroCardShow" | "showTestimonials", label: string) => (
     <label className="flex items-center gap-3 text-sm text-[#1a2560]">
       <input
@@ -812,7 +825,7 @@ function SettingsTab() {
         "Your logo shows in the top bar, footer and browser tab. Use a PNG/WebP with a transparent background.",
         <>
           {text("siteName", "Shop name")}
-          {image("logoUrl", "Logo")}
+          {image("logoUrl", "Logo (transparent PNG/WebP works best)", 500)}
           {text("announcement", "Top announcement bar")}
         </>
       )}
@@ -839,6 +852,70 @@ function SettingsTab() {
           {text("tiktok", "TikTok", "yourname")}
           {text("youtube", "YouTube", "yourchannel")}
         </>
+      )}
+
+      {card(
+        "More social links & icons",
+        "Add any other link — Snapchat, Daraz, Google Maps, your own website… — and upload its own small icon (a square PNG/WebP works best).",
+        <div className="grid gap-4">
+          {links.map((l) => (
+            <div key={l.id} className="grid gap-3 rounded-xl bg-[#fdeee6]/40 p-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Name (shown on hover)">
+                  <input value={l.label} placeholder="Snapchat" onChange={(e) => patchLink(l.id, { label: e.target.value })} className={inputCls} />
+                </Field>
+                <Field label="Link">
+                  <input value={l.url} placeholder="https://…" onChange={(e) => patchLink(l.id, { url: e.target.value })} className={inputCls} />
+                </Field>
+              </div>
+              <Field label="Icon">
+                <ImagePicker value={l.icon} maxSize={160} onChange={(v) => patchLink(l.id, { icon: v })} />
+              </Field>
+              <button
+                type="button"
+                onClick={() => setLinks(links.filter((x) => x.id !== l.id))}
+                className="justify-self-start text-[0.6rem] tracking-[0.18em] uppercase text-[#1a2560]/50 hover:text-[#d9101f]"
+              >
+                ✕ Remove this link
+              </button>
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => setLinks([...links, { id: `l${Date.now().toString(36)}`, label: "", url: "", icon: "" }])}
+            className="justify-self-start rounded-full bg-[#1a2560] px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
+          >
+            + Add a link
+          </button>
+        </div>
+      )}
+
+      {supabaseConfigured && card(
+        "Link preview (WhatsApp, Facebook, Google)",
+        "When you send your website link to someone, this banner picture appears with it. It is made from the Banner photo above and refreshes every time you press Publish. WhatsApp remembers old previews for a while, so a changed picture can take some time to show for links already shared.",
+        <div className="grid gap-3">
+          <img
+            src={`${storagePublicUrl("og/share.jpg")}?v=${shareBust}`}
+            alt=""
+            className="w-full max-w-md rounded-xl ring-1 ring-[#f7a1a6]/30 bg-[#fdeee6]/40 aspect-[1200/630] object-cover"
+            onError={(e) => ((e.currentTarget as HTMLImageElement).style.opacity = "0.25")}
+          />
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={async () => {
+                setShareMsg("Updating…");
+                const ok = await refreshShareImage();
+                setShareBust(Date.now());
+                setShareMsg(ok ? "✓ Link preview picture updated." : "✕ Could not update — sign in again and make sure the SQL setup was run.");
+              }}
+              className="rounded-full bg-[#1a2560] px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
+            >
+              Update link preview picture now
+            </button>
+            {shareMsg && <span className="text-xs text-[#d9101f]">{shareMsg}</span>}
+          </div>
+        </div>
       )}
 
       {card(
@@ -869,7 +946,7 @@ function SettingsTab() {
           </div>
           {area("heroText", "Paragraph under the headline", 3)}
           {text("heroButton", "Button text")}
-          {image("heroImage", "Banner photo")}
+          {image("heroImage", "Banner photo (also used for the WhatsApp / Facebook link preview)", 1600)}
           <div className="grid gap-4 sm:grid-cols-3">
             {text("stat1Value", "Number 1")}{text("stat2Value", "Number 2")}{text("stat3Value", "Number 3")}
             {text("stat1Label", "Label 1")}{text("stat2Label", "Label 2")}{text("stat3Label", "Label 3")}
@@ -882,7 +959,7 @@ function SettingsTab() {
                 {text("heroCardPrice", "Card price")}
                 {text("heroCardNote", "Small text (e.g. 312 reviews — clear it to hide)")}
               </div>
-              {image("heroCardImage", "Card photo")}
+              {image("heroCardImage", "Card photo", 300)}
             </div>
           )}
         </>
@@ -903,8 +980,8 @@ function SettingsTab() {
           {area("storyP1", "First paragraph", 4)}
           {area("storyP2", "Second paragraph", 3)}
           {area("storyFeatures", "Four boxes — one per line, written as  Title | Description", 5)}
-          {image("storyImage", "Main photo")}
-          {image("storyImage2", "Small second photo")}
+          {image("storyImage", "Main photo", 1200)}
+          {image("storyImage2", "Small second photo", 900)}
           <div className="grid gap-4 sm:grid-cols-2">
             {text("founderName", "Name under the story")}
             {text("founderRole", "Role")}

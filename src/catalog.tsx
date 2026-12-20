@@ -22,6 +22,9 @@ import { SUPABASE_URL, supabaseConfigured, sbHeaders, sbError, storagePublicUrl,
    exported / imported as a single JSON file.
 ------------------------------------------------------------------- */
 
+/** Any extra social / website link the owner adds (with its own icon). */
+export type SocialLink = { id: string; label: string; url: string; icon: string };
+
 /** Everything the owner can change from Admin → Settings (no code needed). */
 export type Settings = {
   /* brand */
@@ -42,6 +45,8 @@ export type Settings = {
   pinterest: string;
   tiktok: string;
   youtube: string;
+  /** extra links with your own icon (Snapchat, Daraz, Google Maps …) */
+  customLinks: SocialLink[];
 
   /* shipping */
   freeWrapOver: number;
@@ -112,6 +117,7 @@ export const DEFAULT_SETTINGS: Settings = {
   pinterest: "",
   tiktok: "",
   youtube: "",
+  customLinks: [],
 
   freeWrapOver: 5000,
   deliveryFee: 250,
@@ -124,12 +130,12 @@ export const DEFAULT_SETTINGS: Settings = {
   heroText:
     "From garden-fresh florals to lace-soft cardigans — every piece is hand-loomed with natural fibres and a slow, careful heart.",
   heroButton: "Shop the Collection",
-  heroImage: "/images/hero.jpg",
+  heroImage: "/images/hero.webp",
   heroCardShow: true,
   heroCardTitle: "Lillian Lace Cardigan",
   heroCardPrice: "Rs 5,500",
   heroCardNote: "312 reviews",
-  heroCardImage: "/images/cardigan.jpg",
+  heroCardImage: "/images/cardigan.webp",
   stat1Value: "2,400+",
   stat1Label: "Happy homes",
   stat2Value: "100%",
@@ -157,8 +163,8 @@ export const DEFAULT_SETTINGS: Settings = {
     "Signed by the maker | Each piece carries her initials.",
     "Carbon-neutral shipping | Wrapped in recyclable tissue.",
   ].join("\n"),
-  storyImage: "/images/story.jpg",
-  storyImage2: "/images/flowers.jpg",
+  storyImage: "/images/story.webp",
+  storyImage2: "/images/flowers.webp",
   founderName: "Mama",
   founderRole: "Founder & Head Maker",
 
@@ -169,16 +175,15 @@ export const DEFAULT_SETTINGS: Settings = {
   copyright: "Stitched with love.",
 };
 
-const STORAGE_KEY = "mcw_catalog_v2"; // bumped so old cached catalogs (old images) are ignored
+const STORAGE_KEY = "mcw_catalog_v3"; // bumped so old cached catalogs (old image paths) are ignored
 
 /** Downscale an image and return a data URL (local-dev fallback). */
-function fileToDataUrl(file: File): Promise<string> {
+function fileToDataUrl(file: File, max = 1000): Promise<string> {
   return new Promise((resolve) => {
     const reader = new FileReader();
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const max = 1000;
         const scale = Math.min(1, max / Math.max(img.width, img.height));
         const c = document.createElement("canvas");
         c.width = Math.round(img.width * scale);
@@ -193,12 +198,16 @@ function fileToDataUrl(file: File): Promise<string> {
   });
 }
 
-/** Shrink big photos before upload. PNG/WebP stay transparent (needed for logos). */
-async function prepareImage(file: File): Promise<{ blob: Blob; ext: string }> {
+/**
+ * Shrink + compress a photo before upload so pages load fast.
+ * Everything becomes WebP (keeps transparency for logos); GIFs are left alone.
+ * `max` = longest side in pixels (logo ≈ 500, banner ≈ 1600, products ≈ 1100).
+ */
+async function prepareImage(file: File, max: number): Promise<{ blob: Blob; ext: string }> {
   const type = file.type || "image/jpeg";
-  const keepAsIs = type === "image/svg+xml" || type === "image/gif";
-  const extOf = (t: string) => (t === "image/png" ? "png" : t === "image/webp" ? "webp" : t === "image/svg+xml" ? "svg" : t === "image/gif" ? "gif" : "jpg");
-  if (keepAsIs) return { blob: file, ext: extOf(type) };
+  const extOf = (t: string) =>
+    t === "image/png" ? "png" : t === "image/webp" ? "webp" : t === "image/gif" ? "gif" : "jpg";
+  if (type === "image/gif") return { blob: file, ext: "gif" };
   try {
     const url = URL.createObjectURL(file);
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -208,16 +217,21 @@ async function prepareImage(file: File): Promise<{ blob: Blob; ext: string }> {
       i.src = url;
     });
     URL.revokeObjectURL(url);
-    const max = 1600;
     const scale = Math.min(1, max / Math.max(img.width, img.height));
-    if (scale === 1 && file.size < 900_000) return { blob: file, ext: extOf(type) };
+    if (scale === 1 && file.size < 200_000 && (type === "image/webp" || type === "image/jpeg")) {
+      return { blob: file, ext: extOf(type) }; // already small
+    }
     const c = document.createElement("canvas");
-    c.width = Math.round(img.width * scale);
-    c.height = Math.round(img.height * scale);
+    c.width = Math.max(1, Math.round(img.width * scale));
+    c.height = Math.max(1, Math.round(img.height * scale));
     c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
-    const outType = type === "image/png" || type === "image/webp" ? "image/webp" : "image/jpeg";
-    const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, outType, 0.86));
-    if (blob) return { blob, ext: extOf(blob.type || outType) };
+    const toBlob = (t: string, q: number) => new Promise<Blob | null>((resolve) => c.toBlob(resolve, t, q));
+    let blob = await toBlob("image/webp", 0.8);
+    // very old browsers can't encode WebP -> keep PNG (transparent) or use JPEG (photos)
+    if (!blob || blob.type !== "image/webp") {
+      blob = type === "image/png" ? await toBlob("image/png", 1) : await toBlob("image/jpeg", 0.82);
+    }
+    if (blob && blob.size < file.size * 1.05) return { blob, ext: extOf(blob.type) };
   } catch {
     /* fall through to the original file */
   }
@@ -225,16 +239,65 @@ async function prepareImage(file: File): Promise<{ blob: Blob; ext: string }> {
 }
 
 /** Upload one image to the Supabase "media" bucket and return its public URL. */
-async function uploadToSupabase(file: File, token: string): Promise<string> {
-  const { blob, ext } = await prepareImage(file);
+async function uploadToSupabase(file: File, token: string, max: number): Promise<string> {
+  const { blob, ext } = await prepareImage(file, max);
   const path = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
   const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${path}`, {
     method: "POST",
-    headers: sbHeaders(token, { "content-type": blob.type || "application/octet-stream", "cache-control": "31536000" }),
+    headers: sbHeaders(token, {
+      "content-type": blob.type || "application/octet-stream",
+      "cache-control": "max-age=31536000", // browsers keep uploaded images for a year
+    }),
     body: blob,
   });
   if (!res.ok) throw new Error(await sbError(res, "Upload failed. Did you run the SQL setup (storage bucket)?"));
   return storagePublicUrl(path);
+}
+
+/**
+ * The picture WhatsApp / Facebook / Google show when someone shares the website link.
+ * It is made from the banner photo (1200×630) and saved to a fixed address,
+ * which index.html points to, so changing the banner changes the link preview.
+ */
+async function uploadShareImage(src: string, token: string): Promise<boolean> {
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.crossOrigin = "anonymous";
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = src;
+    });
+    const W = 1200, H = 630;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const ctx = c.getContext("2d")!;
+    if (img.width / img.height >= 1.3) {
+      const sc = Math.max(W / img.width, H / img.height);
+      const dw = img.width * sc, dh = img.height * sc;
+      ctx.drawImage(img, (W - dw) / 2, (H - dh) * 0.35, dw, dh);
+    } else {
+      // portrait banner: blurred backdrop + the whole photo in the middle
+      const sc = Math.max(W / img.width, H / img.height);
+      const dw = img.width * sc, dh = img.height * sc;
+      ctx.filter = "blur(28px)";
+      ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      ctx.filter = "none";
+      const fw = (img.width * H) / img.height;
+      ctx.drawImage(img, (W - fw) / 2, 0, fw, H);
+    }
+    const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, "image/jpeg", 0.82));
+    if (!blob) return false;
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/og/share.jpg`, {
+      method: "POST",
+      headers: sbHeaders(token, { "content-type": "image/jpeg", "x-upsert": "true", "cache-control": "max-age=600" }),
+      body: blob,
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
 }
 
 function baseCatalog(): Catalog {
@@ -294,8 +357,13 @@ type CatalogCtx = {
   lastPublished: string | null;
   publishError: string | null;
   publish: () => Promise<boolean>;
-  uploadImage: (file: File) => Promise<string>;
+  /** `maxSize` = longest side in px (logo 500, banner 1600, default 1100) */
+  uploadImage: (file: File, opts?: { maxSize?: number }) => Promise<string>;
   uploadImages: (files: File[]) => Promise<string[]>;
+  /** rebuild the WhatsApp/Facebook link-preview picture from the current banner */
+  refreshShareImage: () => Promise<boolean>;
+  /** false only while a first-time visitor is still waiting for the shop settings */
+  settingsReady: boolean;
 };
 
 const Ctx = createContext<CatalogCtx | null>(null);
@@ -307,6 +375,11 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     () => typeof localStorage !== "undefined" && !!localStorage.getItem(STORAGE_KEY)
   );
   const [loading, setLoading] = useState(true);
+  // returning visitors already have the shop settings cached; first-timers wait a moment
+  // so we don't download the default banner/logo and then replace it right away.
+  const [settingsReady, setSettingsReady] = useState(
+    () => !supabaseConfigured || (typeof localStorage !== "undefined" && !!localStorage.getItem(STORAGE_KEY))
+  );
   const [publishing, setPublishing] = useState(false);
   const [lastPublished, setLastPublished] = useState<string | null>(null);
   const [publishError, setPublishError] = useState<string | null>(null);
@@ -341,7 +414,10 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       } catch {
         /* offline or local dev — bundled data is fine */
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+          setSettingsReady(true);
+        }
       }
     })();
     return () => { cancelled = true; };
@@ -462,6 +538,8 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
             return false;
           }
           const out = { updatedAt };
+          // keep the WhatsApp / Facebook link preview in sync with the banner (best effort)
+          void uploadShareImage(catalog.settings.heroImage, token);
           setLastPublished(out.updatedAt ?? new Date().toISOString());
           setDirty(false);
           return true;
@@ -480,16 +558,24 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         if (!supabaseConfigured || !token) {
           return await Promise.all(files.map((f) => fileToDataUrl(f)));
         }
-        return await Promise.all(files.map((f) => uploadToSupabase(f, token)));
+        return await Promise.all(files.map((f) => uploadToSupabase(f, token, 1100)));
       },
 
-      uploadImage: async (file: File) => {
+      uploadImage: async (file: File, opts?: { maxSize?: number }) => {
+        const max = opts?.maxSize ?? 1100;
         const token = await getToken();
-        if (!supabaseConfigured || !token) return await fileToDataUrl(file);
-        return await uploadToSupabase(file, token);
+        if (!supabaseConfigured || !token) return await fileToDataUrl(file, max);
+        return await uploadToSupabase(file, token, max);
+      },
+
+      refreshShareImage: async () => {
+        const token = await getToken();
+        if (!supabaseConfigured || !token) return false;
+        return await uploadShareImage(catalog.settings.heroImage, token);
       },
 
       loading,
+      settingsReady,
       publishing,
       lastPublished,
       publishError,
@@ -505,7 +591,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       },
       isDirty,
     };
-  }, [catalog, isDirty, loading, publishing, lastPublished, publishError, getToken]);
+  }, [catalog, isDirty, loading, settingsReady, publishing, lastPublished, publishError, getToken]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

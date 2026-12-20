@@ -57,6 +57,27 @@ git push -u origin main
 4. Upar **● Publish changes** dabayen — pehli dafa ye poora catalog Supabase mein save kar deta hai.
    Ab har change ke baad bas **Publish changes** dabana hota hai.
 
+## Link preview (WhatsApp / Facebook par link bhejne par)
+- Jab aap website ka link kisi ko WhatsApp, Facebook ya Instagram par bhejte hain to saath mein **banner ki photo** nazar aati hai
+  (1200×630 ki share-image). Ye image **har Publish par khud Settings ke "Banner photo" se ban jati hai** (Supabase `media/og/share.jpg`).
+- Pehli dafa deploy ke baad **ek baar Publish** zaroor karein, ya Settings → *Link preview* mein
+  **"Update link preview picture now"** dabayen — warna link ke saath photo nahi aayegi.
+- WhatsApp purani preview kuch der yaad rakhta hai. Banner badalne ke baad naye link par foran na dikhe to
+  https://developers.facebook.com/tools/debug mein apna link daal kar **Scrape Again** dabayen.
+- Preview ka **title aur chhoti description** `index.html` mein hai (`og:title`, `og:description`) — wahan se apni marzi se badal sakte hain.
+- Browser tab ka chhota icon (favicon) aur phone ka "Add to Home Screen" icon ab **background ke saath** hain.
+
+## Website tez rakhne ke liye
+- Saari photos WebP mein chhoti kar di gayi hain (poora `public` folder 8.8 MB se 4 MB).
+- Admin se jo bhi photo upload karein wo khud chhoti + WebP ban kar upload hoti hai
+  (logo ≈ 500px, banner ≈ 1600px, products ≈ 1100px) aur browser use 1 saal tak yaad rakhta hai.
+- Admin panel sirf aap ke liye alag file mein hai, customers ko download nahi hota.
+- Tip: product ki photo upload karne se pehle zyada bari (5 MB+) photo na dein; 1000–1500px kaafi hai.
+
+## Naye social links (jaise Snapchat, Daraz, Google Maps)
+Admin → Settings → **More social links & icons** → **+ Add a link** → naam, link aur apna chhota icon upload karein → Publish.
+Ye icons footer mein baqi icons ke saath aate hain.
+
 ## Orders kaise kaam karte hain
 - Customer basket → **Checkout** → details bhar ke **Order on WhatsApp** dabata hai.
 - Aap ke WhatsApp number par poora order message khul jata hai (items, total, naam, phone, address).

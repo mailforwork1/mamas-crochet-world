@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import ProductPage from "./components/ProductPage";
@@ -5,10 +6,12 @@ import CategoryPage from "./components/CategoryPage";
 import { HookIcon, LeafIcon, SparkleIcon, StarIcon } from "./components/Icons";
 import { useRouter } from "./router";
 import Panels from "./components/Panels";
-import AdminPage from "./components/AdminPage";
 import { useCatalog } from "./catalog";
 import { formatPrice } from "./utils/cn";
 import { testimonials } from "./data";
+
+// the admin panel is only downloaded when the owner opens /#/admin
+const AdminPage = lazy(() => import("./components/AdminPage"));
 
 export default function App() {
   const { route } = useRouter();
@@ -17,7 +20,9 @@ export default function App() {
     <div className="min-h-screen bg-[#fffaf6] text-[#1a2560]">
       <Header />
       {route.name === "admin" ? (
-        <AdminPage />
+        <Suspense fallback={<div className="min-h-[60vh] grid place-items-center text-sm text-[#1a2560]/50">Loading…</div>}>
+          <AdminPage />
+        </Suspense>
       ) : route.name === "product" ? (
         <ProductPage id={route.id} />
       ) : route.name === "category" ? (
@@ -42,7 +47,7 @@ export default function App() {
 
 /* ---------- HERO ---------- */
 function Hero() {
-  const { settings } = useCatalog();
+  const { settings, settingsReady } = useCatalog();
   return (
     <section className="relative overflow-hidden">
       {/* Decorative botanical blobs */}
@@ -98,11 +103,19 @@ function Hero() {
           <div className="relative">
             <div className="absolute -inset-4 rounded-[44px] bg-gradient-to-br from-[#fde2e3] via-[#fffaf6] to-[#cdeedd]/60 blur-xl opacity-70" />
             <div className="relative overflow-hidden rounded-[40px] ring-1 ring-white/60 shadow-[0_40px_120px_-40px_rgba(217,16,31,0.45)]">
-              <img
-                src={settings.heroImage}
-                alt="A woman wearing a handmade white lace crochet cardigan in a sunlit garden"
-                className="h-[520px] md:h-[640px] w-full object-cover"
-              />
+              {settingsReady ? (
+                <img
+                  src={settings.heroImage}
+                  alt="Handmade crochet banner"
+                  width={864}
+                  height={1296}
+                  fetchPriority="high"
+                  decoding="async"
+                  className="h-[520px] md:h-[640px] w-full object-cover"
+                />
+              ) : (
+                <div className="h-[520px] md:h-[640px] w-full bg-[#fde2e3]/50" />
+              )}
               <div className="absolute inset-0 bg-gradient-to-t from-[#1a2560]/30 via-transparent to-transparent" />
 
               {/* Floating product card (can be switched off in Admin → Settings) */}
@@ -110,7 +123,7 @@ function Hero() {
                 <div className="absolute bottom-6 left-6 right-6 md:right-auto md:max-w-xs rounded-2xl bg-[#fffaf6]/95 backdrop-blur-md p-4 ring-1 ring-white shadow-xl">
                   <div className="flex items-center gap-3">
                     {settings.heroCardImage && (
-                      <img src={settings.heroCardImage} alt="" className="h-14 w-14 rounded-xl object-cover" />
+                      <img src={settings.heroCardImage} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 rounded-xl object-cover" />
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="font-serif text-base text-[#1a2560] truncate">{settings.heroCardTitle}</p>
@@ -357,10 +370,10 @@ function HandmadeStory() {
       <div className="relative mx-auto max-w-7xl px-6 py-24 grid lg:grid-cols-12 gap-12 items-center">
         <div className="lg:col-span-6 relative">
           <div className="relative overflow-hidden rounded-[40px] ring-1 ring-white shadow-[0_30px_80px_-30px_rgba(217,16,31,0.4)]">
-            <img src={settings.storyImage} alt="Hands crocheting in a sunlit studio" className="h-[560px] w-full object-cover" />
+            <img src={settings.storyImage} alt="Hands crocheting in a sunlit studio" loading="lazy" decoding="async" className="h-[560px] w-full object-cover" />
           </div>
           <div className="hidden md:block absolute -bottom-10 -right-6 w-56 rounded-[28px] overflow-hidden ring-1 ring-white shadow-2xl rotate-[6deg]">
-            <img src={settings.storyImage2} alt="Crochet roses" className="aspect-[3/4] w-full object-cover" />
+            <img src={settings.storyImage2} alt="Crochet roses" loading="lazy" decoding="async" className="aspect-[3/4] w-full object-cover" />
           </div>
         </div>
 
@@ -387,7 +400,7 @@ function HandmadeStory() {
           </ul>
 
           <div className="mt-8 flex items-center gap-4">
-            <img src={settings.storyImage} alt="" className="h-14 w-14 rounded-full object-cover ring-2 ring-white shadow" />
+            <img src={settings.storyImage} alt="" loading="lazy" decoding="async" className="h-14 w-14 rounded-full object-cover ring-2 ring-white shadow" />
             <div>
               <p className="font-script text-2xl text-[#d9101f] leading-none">{settings.founderName}</p>
               <p className="text-[0.7rem] tracking-[0.22em] uppercase text-[#1a2560]/60 mt-1">

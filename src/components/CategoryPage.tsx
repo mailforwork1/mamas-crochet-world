@@ -148,7 +148,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                 className="group rounded-2xl bg-white/60 ring-1 ring-[#f7a1a6]/25 p-3 hover:bg-white hover:shadow transition text-center"
               >
                 <div className="mx-auto h-14 w-14 rounded-xl overflow-hidden">
-                  <img src={c.image} alt="" className="h-full w-full object-cover group-hover:scale-105 transition" />
+                  <img src={c.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover group-hover:scale-105 transition" />
                 </div>
                 <p className="mt-2 text-[0.6rem] tracking-[0.15em] uppercase text-[#1a2560] leading-tight">
                   {c.short}
@@ -212,7 +212,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                     onClick={() => navigate({ name: "category", slug: c.slug })}
                     className="group relative overflow-hidden rounded-[24px] text-left"
                   >
-                    <img src={c.image} alt="" className="aspect-[4/5] w-full object-cover group-hover:scale-105 transition duration-700" />
+                    <img src={c.image} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover group-hover:scale-105 transition duration-700" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1a2560]/70 via-[#1a2560]/10 to-transparent" />
                     <div className="absolute inset-x-4 bottom-4 text-[#fffaf6]">
                       <p className="font-serif text-lg">{c.short}</p>

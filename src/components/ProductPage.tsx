@@ -104,7 +104,7 @@ export default function ProductPage({ id }: { id: string }) {
                       : "ring-[#f7a1a6]/30 hover:ring-[#f27c84]"
                   }`}
                 >
-                  <img src={g} alt="" className="h-full w-full object-cover" />
+                  <img src={g} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -270,7 +270,7 @@ export default function ProductPage({ id }: { id: string }) {
 
           {/* Maker note */}
           <div className="mt-8 flex items-center gap-4 rounded-2xl bg-gradient-to-br from-[#fde2e3]/40 to-[#e4d6f6]/40 p-5">
-            <img src="/images/story.jpg" alt="" className="h-14 w-14 rounded-full object-cover ring-2 ring-white shadow" />
+            <img src="/images/story.webp" alt="" loading="lazy" decoding="async" className="h-14 w-14 rounded-full object-cover ring-2 ring-white shadow" />
             <div className="flex-1">
               <p className="font-script text-xl text-[#d9101f] leading-none">
                 Stitched by Mama
