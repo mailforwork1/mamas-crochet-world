@@ -1,19 +1,22 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #faf5ee;
-  --color-cream-50: #fdfaf4;
-  --color-cream-100: #f6ede0;
-  --color-blush: #f3d9d4;
-  --color-blush-deep: #e8b4ad;
-  --color-rose: #d99a93;
-  --color-rose-deep: #b87168;
-  --color-sage: #c5d3bf;
-  --color-sage-deep: #8aa384;
-  --color-sage-darker: #5d7a58;
-  --color-lavender: #d9d3e4;
-  --color-lavender-deep: #b1a6c7;
-  --color-ink: #4a3f3a;
+  --color-cream: #fff4ee;
+  --color-cream-50: #fffaf6;
+  --color-cream-100: #fdeee6;
+  --color-blush: #fde2e3;
+  --color-blush-deep: #f7a1a6;
+  --color-rose: #f27c84;
+  --color-rose-deep: #d9101f;
+  --color-sage: #cdeedd;
+  --color-sage-deep: #48a878;
+  --color-sage-darker: #1f7a52;
+  --color-lavender: #e4d6f6;
+  --color-lavender-deep: #9b6fd6;
+  --color-ink: #1a2560;
+  --color-brand-red: #d9101f;
+  --color-brand-navy: #1a2560;
+  --color-brand-gold: #f2b21c;
 
   --font-serif: "Cormorant Garamond", "Cormorant", Georgia, serif;
   --font-script: "Dancing Script", cursive;
@@ -21,8 +24,8 @@
 }
 
 html, body, #root {
-  background-color: #fdfaf4;
-  color: #4a3f3a;
+  background-color: #fffaf6;
+  color: #1a2560;
   font-family: var(--font-sans);
   scroll-behavior: smooth;
 }
@@ -36,7 +39,7 @@ html, body, #root {
 
 /* Subtle decorative scalloped border (crochet-inspired) */
 .scallop-border {
-  background-image: radial-gradient(circle at 6px 0, #f6ede0 4px, transparent 5px);
+  background-image: radial-gradient(circle at 6px 0, #fdeee6 4px, transparent 5px);
   background-size: 12px 6px;
   background-repeat: repeat-x;
   background-position: bottom;

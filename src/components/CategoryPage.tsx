@@ -38,41 +38,41 @@ export default function CategoryPage({ slug }: { slug?: string }) {
   return (
     <div className="relative">
       {/* Hero banner */}
-      <section className="relative overflow-hidden border-b border-[#f3d9d4]/50">
-        <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#f3d9d4]/40 blur-3xl" />
-        <div className="pointer-events-none absolute top-20 -right-24 h-96 w-96 rounded-full bg-[#d9d3e4]/40 blur-3xl" />
+      <section className="relative overflow-hidden border-b border-[#fde2e3]/50">
+        <div className="pointer-events-none absolute -top-24 -left-24 h-96 w-96 rounded-full bg-[#fde2e3]/40 blur-3xl" />
+        <div className="pointer-events-none absolute top-20 -right-24 h-96 w-96 rounded-full bg-[#e4d6f6]/40 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-6 pt-10 pb-14">
           {/* Breadcrumb */}
-          <nav className="text-xs tracking-[0.18em] uppercase text-[#4a3f3a]/60">
-            <button onClick={() => navigate({ name: "home" })} className="hover:text-[#b87168]">Home</button>
+          <nav className="text-xs tracking-[0.18em] uppercase text-[#1a2560]/60">
+            <button onClick={() => navigate({ name: "home" })} className="hover:text-[#d9101f]">Home</button>
             <span className="mx-2">·</span>
-            <button onClick={() => navigate({ name: "shop" })} className="hover:text-[#b87168]">Shop</button>
+            <button onClick={() => navigate({ name: "shop" })} className="hover:text-[#d9101f]">Shop</button>
             {!isShop && (
               <>
                 <span className="mx-2">·</span>
-                <span className="text-[#4a3f3a]">{meta?.name}</span>
+                <span className="text-[#1a2560]">{meta?.name}</span>
               </>
             )}
           </nav>
 
           <div className="mt-8 grid lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8">
-              <p className="inline-flex items-center gap-2 text-[0.7rem] tracking-[0.32em] uppercase text-[#b87168]">
+              <p className="inline-flex items-center gap-2 text-[0.7rem] tracking-[0.32em] uppercase text-[#d9101f]">
                 <SparkleIcon size={12} /> {isShop ? "The Whole Cottage" : meta?.name}
               </p>
-              <h1 className="font-serif mt-4 text-5xl md:text-6xl leading-[1.05] text-[#4a3f3a]">
+              <h1 className="font-serif mt-4 text-5xl md:text-6xl leading-[1.05] text-[#1a2560]">
                 {isShop ? "Shop the Full Collection" : meta?.name}
               </h1>
-              <p className="mt-4 max-w-xl text-[#4a3f3a]/75 leading-relaxed">
+              <p className="mt-4 max-w-xl text-[#1a2560]/75 leading-relaxed">
                 {isShop
                   ? "Everything we make — from tiny pouches to heirloom cardigans, slow-stitched in our cottage studio."
                   : meta?.tagline}
               </p>
             </div>
-            <div className="lg:col-span-4 text-sm text-[#4a3f3a]/70">
-              <div className="rounded-2xl bg-white/70 ring-1 ring-[#e8b4ad]/25 p-5">
-                <p className="text-[0.7rem] tracking-[0.22em] uppercase text-[#b87168]">Handmade care</p>
+            <div className="lg:col-span-4 text-sm text-[#1a2560]/70">
+              <div className="rounded-2xl bg-white/70 ring-1 ring-[#f7a1a6]/25 p-5">
+                <p className="text-[0.7rem] tracking-[0.22em] uppercase text-[#d9101f]">Handmade care</p>
                 <p className="mt-2 leading-relaxed">
                   Each piece is stitched to order in 7–14 days, wrapped in tissue with a wax-sealed note.
                 </p>
@@ -83,7 +83,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
           {/* Sub-category cards */}
           {!isShop && subgroups.length > 0 && (
             <div className="mt-10">
-              <p className="text-[0.65rem] tracking-[0.28em] uppercase text-[#4a3f3a]/50 mb-4">
+              <p className="text-[0.65rem] tracking-[0.28em] uppercase text-[#1a2560]/50 mb-4">
                 Browse {meta?.name}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
@@ -96,8 +96,8 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                       aria-pressed={active}
                       className={`group relative aspect-[4/3] overflow-hidden rounded-3xl text-left transition-all duration-500 ${
                         active
-                          ? "ring-2 ring-[#b87168] shadow-lg"
-                          : "ring-1 ring-[#e8b4ad]/30 hover:shadow-xl"
+                          ? "ring-2 ring-[#d9101f] shadow-lg"
+                          : "ring-1 ring-[#f7a1a6]/30 hover:shadow-xl"
                       }`}
                     >
                       <img
@@ -109,8 +109,8 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                       <div
                         className={`absolute inset-0 transition ${
                           active
-                            ? "bg-gradient-to-t from-[#b87168]/90 via-[#3c352e]/40 to-[#3c352e]/10"
-                            : "bg-gradient-to-t from-[#3c352e]/85 via-[#3c352e]/25 to-[#3c352e]/5"
+                            ? "bg-gradient-to-t from-[#d9101f]/90 via-[#0f1740]/40 to-[#0f1740]/10"
+                            : "bg-gradient-to-t from-[#0f1740]/85 via-[#0f1740]/25 to-[#0f1740]/5"
                         }`}
                       />
                       <div className="absolute inset-x-0 bottom-0 p-4">
@@ -122,7 +122,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                         </h3>
                       </div>
                       {active && (
-                        <span className="absolute top-3 right-3 grid h-6 w-6 place-items-center rounded-full bg-white text-[#b87168]">
+                        <span className="absolute top-3 right-3 grid h-6 w-6 place-items-center rounded-full bg-white text-[#d9101f]">
                           <svg width="12" height="12" viewBox="0 0 24 24" fill="none">
                             <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                           </svg>
@@ -145,12 +145,12 @@ export default function CategoryPage({ slug }: { slug?: string }) {
               <button
                 key={c.slug}
                 onClick={() => navigate({ name: "category", slug: c.slug })}
-                className="group rounded-2xl bg-white/60 ring-1 ring-[#e8b4ad]/25 p-3 hover:bg-white hover:shadow transition text-center"
+                className="group rounded-2xl bg-white/60 ring-1 ring-[#f7a1a6]/25 p-3 hover:bg-white hover:shadow transition text-center"
               >
                 <div className="mx-auto h-14 w-14 rounded-xl overflow-hidden">
                   <img src={c.image} alt="" className="h-full w-full object-cover group-hover:scale-105 transition" />
                 </div>
-                <p className="mt-2 text-[0.6rem] tracking-[0.15em] uppercase text-[#4a3f3a] leading-tight">
+                <p className="mt-2 text-[0.6rem] tracking-[0.15em] uppercase text-[#1a2560] leading-tight">
                   {c.short}
                 </p>
               </button>
@@ -161,16 +161,16 @@ export default function CategoryPage({ slug }: { slug?: string }) {
 
       {/* Toolbar + product grid */}
       <section className="mx-auto max-w-7xl px-6 py-10">
-        <div className="flex items-center justify-between border-y border-[#e8b4ad]/30 py-4">
-          <p className="text-xs tracking-[0.18em] uppercase text-[#4a3f3a]/70">
+        <div className="flex items-center justify-between border-y border-[#f7a1a6]/30 py-4">
+          <p className="text-xs tracking-[0.18em] uppercase text-[#1a2560]/70">
             {filtered.length} pieces
           </p>
-          <label className="text-xs tracking-[0.18em] uppercase text-[#4a3f3a]/70 flex items-center gap-2">
+          <label className="text-xs tracking-[0.18em] uppercase text-[#1a2560]/70 flex items-center gap-2">
             Sort
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as typeof sort)}
-              className="bg-transparent border-b border-[#e8b4ad]/50 px-2 py-1 text-[#4a3f3a] outline-none focus:border-[#b87168]"
+              className="bg-transparent border-b border-[#f7a1a6]/50 px-2 py-1 text-[#1a2560] outline-none focus:border-[#d9101f]"
             >
               <option value="featured">Featured</option>
               <option value="priceAsc">Price · Low to High</option>
@@ -181,7 +181,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
 
         {filtered.length === 0 ? (
           <div className="py-24 text-center">
-            <p className="font-serif text-2xl text-[#4a3f3a]">Nothing here yet — but soon.</p>
+            <p className="font-serif text-2xl text-[#1a2560]">Nothing here yet — but soon.</p>
           </div>
         ) : (
           <div className="mt-10 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-12">
@@ -195,11 +195,11 @@ export default function CategoryPage({ slug }: { slug?: string }) {
       {/* Sister categories */}
       {!isShop && (
         <section className="mx-auto max-w-7xl px-6 pb-24">
-          <div className="border-t border-[#e8b4ad]/30 pt-12">
-            <p className="text-[0.7rem] tracking-[0.32em] uppercase text-[#b87168] text-center">
+          <div className="border-t border-[#f7a1a6]/30 pt-12">
+            <p className="text-[0.7rem] tracking-[0.32em] uppercase text-[#d9101f] text-center">
               Wander a little further
             </p>
-            <h2 className="font-serif text-center mt-3 text-3xl text-[#4a3f3a]">
+            <h2 className="font-serif text-center mt-3 text-3xl text-[#1a2560]">
               More cottage corners
             </h2>
             <div className="mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -213,8 +213,8 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                     className="group relative overflow-hidden rounded-[24px] text-left"
                   >
                     <img src={c.image} alt="" className="aspect-[4/5] w-full object-cover group-hover:scale-105 transition duration-700" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#4a3f3a]/70 via-[#4a3f3a]/10 to-transparent" />
-                    <div className="absolute inset-x-4 bottom-4 text-[#fdfaf4]">
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#1a2560]/70 via-[#1a2560]/10 to-transparent" />
+                    <div className="absolute inset-x-4 bottom-4 text-[#fffaf6]">
                       <p className="font-serif text-lg">{c.short}</p>
                       <p className="text-[0.6rem] tracking-[0.2em] uppercase opacity-80 mt-1">
                         Explore →

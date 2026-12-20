@@ -14,14 +14,14 @@ type RouterCtx = {
 
 const RouterContext = createContext<RouterCtx | null>(null);
 
-/** Netlify Identity puts its tokens in the hash — leave those alone. */
+/** Supabase puts its email-link tokens in the hash — leave those alone. */
 function isIdentityHash(h: string) {
   return /(invite_token|recovery_token|confirmation_token|email_change_token|access_token|error_description)=/.test(h);
 }
 
 function parseHash(): Route {
   const raw = window.location.hash;
-  // While the Identity widget is working with a token, stay on the admin
+  // While an email-link token is being handled, stay on the admin
   // screen instead of falling back to the home page.
   if (isIdentityHash(raw)) return { name: "admin" };
   const h = raw.replace(/^#\/?/, "");

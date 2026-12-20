@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../auth";
-import { useCatalog, type Catalog } from "../catalog";
+import { useCatalog, type Catalog, type Settings } from "../catalog";
+import { SUPABASE_URL, sbHeaders, sbError } from "../supabase";
+import { waLink } from "../utils/contact";
 import { useRouter } from "../router";
 import { formatPrice } from "../utils/cn";
 import type { ProductDetail } from "../data";
@@ -8,8 +10,8 @@ import type { ProductDetail } from "../data";
 /* =================== LOGIN =================== */
 function Login() {
   const {
-    login, devLogin, requestPasswordReset, setPassword,
-    hasIdentity, ready, pending, clearPending,
+    login, requestPasswordReset, setPassword,
+    hasIdentity, ready, pending, clearPending, notAdmin, email: sessionEmail, logout,
   } = useAuth();
   const { navigate } = useRouter();
 
@@ -23,15 +25,15 @@ function Login() {
 
   const wrap = (title: string, sub: string, body: React.ReactNode) => (
     <section className="mx-auto max-w-md px-6 py-24">
-      <div className="rounded-[28px] bg-white/80 p-8 ring-1 ring-[#e8b4ad]/30 shadow-[0_20px_60px_-30px_rgba(184,113,104,0.35)]">
-        <p className="text-[0.7rem] tracking-[0.32em] uppercase text-[#b87168]">Private</p>
-        <h1 className="font-serif mt-3 text-3xl text-[#4a3f3a]">{title}</h1>
-        <p className="mt-2 text-sm text-[#4a3f3a]/65">{sub}</p>
+      <div className="rounded-[28px] bg-white/80 p-8 ring-1 ring-[#f7a1a6]/30 shadow-[0_20px_60px_-30px_rgba(217,16,31,0.35)]">
+        <p className="text-[0.7rem] tracking-[0.32em] uppercase text-[#d9101f]">Private</p>
+        <h1 className="font-serif mt-3 text-3xl text-[#1a2560]">{title}</h1>
+        <p className="mt-2 text-sm text-[#1a2560]/65">{sub}</p>
         {body}
         <button
           type="button"
           onClick={() => navigate({ name: "home" })}
-          className="mt-6 w-full text-[0.7rem] tracking-[0.18em] uppercase text-[#4a3f3a]/50 hover:text-[#b87168]"
+          className="mt-6 w-full text-[0.7rem] tracking-[0.18em] uppercase text-[#1a2560]/50 hover:text-[#d9101f]"
         >
           ← Back to shop
         </button>
@@ -40,9 +42,9 @@ function Login() {
   );
 
   const inputBox =
-    "rounded-xl bg-white px-4 py-3 text-sm text-[#4a3f3a] ring-1 ring-[#e8b4ad]/40 outline-none focus:ring-[#b87168]";
+    "rounded-xl bg-white px-4 py-3 text-sm text-[#1a2560] ring-1 ring-[#f7a1a6]/40 outline-none focus:ring-[#d9101f]";
   const primaryBtn =
-    "mt-2 rounded-full bg-[#4a3f3a] py-3.5 text-xs font-medium tracking-[0.22em] uppercase text-[#fdfaf4] hover:bg-[#b87168] transition disabled:opacity-50";
+    "mt-2 rounded-full bg-[#1a2560] py-3.5 text-xs font-medium tracking-[0.22em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition disabled:opacity-50";
 
   /* ---- 1. arrived from an invite / reset email ---- */
   if (pending) {
@@ -62,21 +64,21 @@ function Login() {
       "Pick something you'll remember. At least 8 characters.",
       <form onSubmit={submit} className="mt-7 grid gap-4">
         <label className="grid gap-1.5">
-          <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#4a3f3a]/60">New password</span>
+          <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#1a2560]/60">New password</span>
           <input type="password" value={pw} onChange={(e) => { setPw(e.target.value); setErr(""); }}
             placeholder="••••••••" required autoFocus className={inputBox} />
         </label>
         <label className="grid gap-1.5">
-          <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#4a3f3a]/60">Repeat password</span>
+          <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#1a2560]/60">Repeat password</span>
           <input type="password" value={pw2} onChange={(e) => { setPw2(e.target.value); setErr(""); }}
             placeholder="••••••••" required className={inputBox} />
         </label>
-        {err && <p className="text-sm text-[#b87168]">{err}</p>}
+        {err && <p className="text-sm text-[#d9101f]">{err}</p>}
         <button type="submit" disabled={busy} className={primaryBtn}>
           {busy ? "Saving…" : "Save password & sign in"}
         </button>
         <button type="button" onClick={clearPending}
-          className="text-[0.7rem] tracking-[0.18em] uppercase text-[#4a3f3a]/45 hover:text-[#b87168]">
+          className="text-[0.7rem] tracking-[0.18em] uppercase text-[#1a2560]/45 hover:text-[#d9101f]">
           Cancel
         </button>
       </form>
@@ -85,30 +87,25 @@ function Login() {
 
   if (!ready) return wrap("Admin Sign In", "Loading…", <div />);
 
-  /* ---- 2. local preview (no Netlify Identity) ---- */
+  /* ---- 2. Supabase keys missing in this build ---- */
   if (!hasIdentity) {
-    const submit = (e: React.FormEvent) => {
-      e.preventDefault();
-      const r = devLogin(email, pw);
-      if (!r.ok) setErr(r.error ?? "Could not sign in.");
-    };
     return wrap(
-      "Admin Sign In",
-      "Local preview mode — use your development passcode.",
-      <form onSubmit={submit} className="mt-7 grid gap-4">
-        <label className="grid gap-1.5">
-          <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#4a3f3a]/60">Email</span>
-          <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setErr(""); }}
-            placeholder="you@example.com" required className={inputBox} />
-        </label>
-        <label className="grid gap-1.5">
-          <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#4a3f3a]/60">Passcode</span>
-          <input type="password" value={pw} onChange={(e) => { setPw(e.target.value); setErr(""); }}
-            placeholder="••••••••" required className={inputBox} />
-        </label>
-        {err && <p className="text-sm text-[#b87168]">{err}</p>}
-        <button type="submit" className={primaryBtn}>Sign In</button>
-      </form>
+      "Admin is not connected yet",
+      "This site was built without the Supabase keys.",
+      <p className="mt-6 text-sm leading-relaxed text-[#1a2560]/75">
+        Add <code className="rounded bg-[#fde2e3]/50 px-1">VITE_SUPABASE_URL</code> and{" "}
+        <code className="rounded bg-[#fde2e3]/50 px-1">VITE_SUPABASE_ANON_KEY</code> in your hosting
+        settings (Vercel or Netlify), then redeploy. The steps are in <strong>SETUP.md</strong>.
+      </p>
+    );
+  }
+
+  /* ---- 2b. signed in, but not on the admin list ---- */
+  if (notAdmin) {
+    return wrap(
+      "No admin access",
+      `${sessionEmail ?? "This account"} is signed in but is not on the admin list.`,
+      <button type="button" onClick={logout} className={primaryBtn + " mt-6 w-full"}>Sign out</button>
     );
   }
 
@@ -127,17 +124,17 @@ function Login() {
       "We'll email you a link to choose a new one.",
       <form onSubmit={submit} className="mt-7 grid gap-4">
         <label className="grid gap-1.5">
-          <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#4a3f3a]/60">Email</span>
+          <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#1a2560]/60">Email</span>
           <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setErr(""); }}
             placeholder="you@example.com" required autoFocus className={inputBox} />
         </label>
-        {err && <p className="text-sm text-[#b87168]">{err}</p>}
-        {note && <p className="text-sm text-[#7d9b76]">{note}</p>}
+        {err && <p className="text-sm text-[#d9101f]">{err}</p>}
+        {note && <p className="text-sm text-[#3f9b6c]">{note}</p>}
         <button type="submit" disabled={busy} className={primaryBtn}>
           {busy ? "Sending…" : "Send reset link"}
         </button>
         <button type="button" onClick={() => { setMode("login"); setErr(""); setNote(""); }}
-          className="text-[0.7rem] tracking-[0.18em] uppercase text-[#4a3f3a]/45 hover:text-[#b87168]">
+          className="text-[0.7rem] tracking-[0.18em] uppercase text-[#1a2560]/45 hover:text-[#d9101f]">
           ← Back to sign in
         </button>
       </form>
@@ -158,21 +155,21 @@ function Login() {
     "Sign in with your shop email to manage products, prices and photos.",
     <form onSubmit={submit} className="mt-7 grid gap-4">
       <label className="grid gap-1.5">
-        <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#4a3f3a]/60">Email</span>
+        <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#1a2560]/60">Email</span>
         <input type="email" value={email} onChange={(e) => { setEmail(e.target.value); setErr(""); }}
           placeholder="you@example.com" required autoFocus className={inputBox} />
       </label>
       <label className="grid gap-1.5">
-        <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#4a3f3a]/60">Password</span>
+        <span className="text-[0.65rem] tracking-[0.22em] uppercase text-[#1a2560]/60">Password</span>
         <input type="password" value={pw} onChange={(e) => { setPw(e.target.value); setErr(""); }}
           placeholder="••••••••" required className={inputBox} />
       </label>
-      {err && <p className="text-sm text-[#b87168]">{err}</p>}
+      {err && <p className="text-sm text-[#d9101f]">{err}</p>}
       <button type="submit" disabled={busy} className={primaryBtn}>
         {busy ? "Signing in…" : "Sign In"}
       </button>
       <button type="button" onClick={() => { setMode("forgot"); setErr(""); }}
-        className="text-[0.7rem] tracking-[0.18em] uppercase text-[#4a3f3a]/45 hover:text-[#b87168]">
+        className="text-[0.7rem] tracking-[0.18em] uppercase text-[#1a2560]/45 hover:text-[#d9101f]">
         Forgot password?
       </button>
     </form>
@@ -189,14 +186,14 @@ function Field({
 }) {
   return (
     <label className="grid gap-1.5">
-      <span className="text-[0.62rem] tracking-[0.2em] uppercase text-[#4a3f3a]/55">{label}</span>
+      <span className="text-[0.62rem] tracking-[0.2em] uppercase text-[#1a2560]/55">{label}</span>
       {children}
     </label>
   );
 }
 
 const inputCls =
-  "rounded-xl bg-white px-3.5 py-2.5 text-sm text-[#4a3f3a] ring-1 ring-[#e8b4ad]/40 outline-none focus:ring-[#b87168] w-full";
+  "rounded-xl bg-white px-3.5 py-2.5 text-sm text-[#1a2560] ring-1 ring-[#f7a1a6]/40 outline-none focus:ring-[#d9101f] w-full";
 
 /* Image picker: file upload (stored as data URL) or a path/URL */
 function ImagePicker({
@@ -225,11 +222,11 @@ function ImagePicker({
 
   return (
     <div className="flex gap-3">
-      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#f6ede0]/60 ring-1 ring-[#e8b4ad]/30">
+      <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#fdeee6]/60 ring-1 ring-[#f7a1a6]/30">
         {value ? (
           <img src={value} alt="" className="h-full w-full object-cover" />
         ) : (
-          <div className="grid h-full w-full place-items-center text-[#4a3f3a]/30 text-xs">No image</div>
+          <div className="grid h-full w-full place-items-center text-[#1a2560]/30 text-xs">No image</div>
         )}
       </div>
       <div className="min-w-0 flex-1 grid gap-2">
@@ -244,7 +241,7 @@ function ImagePicker({
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="rounded-full bg-[#4a3f3a] px-4 py-1.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fdfaf4] hover:bg-[#b87168] transition"
+            className="rounded-full bg-[#1a2560] px-4 py-1.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
           >
               {busy ? "Uploading…" : "Upload photo"}
           </button>
@@ -252,13 +249,13 @@ function ImagePicker({
             <button
               type="button"
               onClick={() => onChange("")}
-              className="rounded-full px-3 py-1.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#4a3f3a]/55 hover:text-[#b87168]"
+              className="rounded-full px-3 py-1.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#1a2560]/55 hover:text-[#d9101f]"
             >
               Clear
             </button>
           )}
         </div>
-        {err && <p className="text-[0.65rem] text-[#b87168]">{err}</p>}
+        {err && <p className="text-[0.65rem] text-[#d9101f]">{err}</p>}
         <input
           ref={fileRef}
           type="file"
@@ -324,13 +321,13 @@ function GalleryPicker({
         {value.map((src, i) => (
           <div
             key={src + i}
-            className="group relative h-20 w-20 overflow-hidden rounded-xl bg-[#f6ede0]/60 ring-1 ring-[#e8b4ad]/30"
+            className="group relative h-20 w-20 overflow-hidden rounded-xl bg-[#fdeee6]/60 ring-1 ring-[#f7a1a6]/30"
           >
             <img src={src} alt="" className="h-full w-full object-cover" />
             <button
               type="button"
               onClick={() => onChange(value.filter((_, k) => k !== i))}
-              className="absolute top-1 right-1 grid h-5 w-5 place-items-center rounded-full bg-white/90 text-[11px] text-[#b87168] opacity-0 group-hover:opacity-100 transition"
+              className="absolute top-1 right-1 grid h-5 w-5 place-items-center rounded-full bg-white/90 text-[11px] text-[#d9101f] opacity-0 group-hover:opacity-100 transition"
               aria-label="Remove photo"
             >
               ✕
@@ -345,7 +342,7 @@ function GalleryPicker({
         <button
           type="button"
           onClick={() => fileRef.current?.click()}
-          className="grid h-20 w-20 place-items-center rounded-xl bg-white text-center text-[0.6rem] leading-tight text-[#4a3f3a]/55 ring-1 ring-dashed ring-[#e8b4ad]/60 hover:text-[#b87168] hover:ring-[#b87168] transition"
+          className="grid h-20 w-20 place-items-center rounded-xl bg-white text-center text-[0.6rem] leading-tight text-[#1a2560]/55 ring-1 ring-dashed ring-[#f7a1a6]/60 hover:text-[#d9101f] hover:ring-[#d9101f] transition"
         >
           {busy ? "Uploading…" : "+ Add\nphotos"}
         </button>
@@ -369,14 +366,14 @@ function GalleryPicker({
           type="button"
           onClick={addLink}
           disabled={!link.trim()}
-          className="shrink-0 rounded-full bg-[#4a3f3a] px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fdfaf4] hover:bg-[#b87168] transition disabled:opacity-40"
+          className="shrink-0 rounded-full bg-[#1a2560] px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition disabled:opacity-40"
         >
           Add
         </button>
       </div>
 
-      {err && <p className="text-[0.65rem] text-[#b87168]">{err}</p>}
-      <p className="text-[0.62rem] text-[#4a3f3a]/45">
+      {err && <p className="text-[0.65rem] text-[#d9101f]">{err}</p>}
+      <p className="text-[0.62rem] text-[#1a2560]/45">
         Upload several photos at once, or paste a link. The main photo above is shown first.
       </p>
 
@@ -424,13 +421,13 @@ function ProductEditor({
   );
 
   return (
-    <div className="fixed inset-0 z-[80] overflow-y-auto bg-[#3c352e]/45 backdrop-blur-sm p-4 md:p-8">
-      <div className="mx-auto max-w-2xl rounded-[28px] bg-[#fdfaf4] p-6 md:p-8 shadow-2xl">
+    <div className="fixed inset-0 z-[80] overflow-y-auto bg-[#0f1740]/45 backdrop-blur-sm p-4 md:p-8">
+      <div className="mx-auto max-w-2xl rounded-[28px] bg-[#fffaf6] p-6 md:p-8 shadow-2xl">
         <div className="flex items-center justify-between">
-          <h3 className="font-serif text-2xl text-[#4a3f3a]">
+          <h3 className="font-serif text-2xl text-[#1a2560]">
             {products.some((p) => p.id === draft.id) ? "Edit product" : "New product"}
           </h3>
-          <button onClick={onCancel} className="text-[#4a3f3a]/50 hover:text-[#b87168]">✕</button>
+          <button onClick={onCancel} className="text-[#1a2560]/50 hover:text-[#d9101f]">✕</button>
         </div>
 
         <div className="mt-6 grid gap-4">
@@ -525,13 +522,13 @@ function ProductEditor({
           <button
             onClick={onSave}
             disabled={!draft.name.trim()}
-            className="flex-1 rounded-full bg-[#4a3f3a] py-3 text-xs tracking-[0.22em] uppercase text-[#fdfaf4] hover:bg-[#b87168] transition disabled:opacity-40"
+            className="flex-1 rounded-full bg-[#1a2560] py-3 text-xs tracking-[0.22em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition disabled:opacity-40"
           >
             Save product
           </button>
           <button
             onClick={onCancel}
-            className="rounded-full px-6 py-3 text-xs tracking-[0.22em] uppercase text-[#4a3f3a]/60 ring-1 ring-[#e8b4ad]/40 hover:text-[#b87168]"
+            className="rounded-full px-6 py-3 text-xs tracking-[0.22em] uppercase text-[#1a2560]/60 ring-1 ring-[#f7a1a6]/40 hover:text-[#d9101f]"
           >
             Cancel
           </button>
@@ -587,42 +584,42 @@ function ProductsTab() {
         </select>
         <button
           onClick={() => setDraft(blank())}
-          className="ml-auto rounded-full bg-[#4a3f3a] px-5 py-2.5 text-xs tracking-[0.2em] uppercase text-[#fdfaf4] hover:bg-[#b87168] transition"
+          className="ml-auto rounded-full bg-[#1a2560] px-5 py-2.5 text-xs tracking-[0.2em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
         >
           + Add product
         </button>
       </div>
 
-      <div className="mt-6 overflow-hidden rounded-2xl ring-1 ring-[#e8b4ad]/30 bg-white/60">
+      <div className="mt-6 overflow-hidden rounded-2xl ring-1 ring-[#f7a1a6]/30 bg-white/60">
         {list.length === 0 && (
-          <p className="p-8 text-center text-sm text-[#4a3f3a]/55">No products found.</p>
+          <p className="p-8 text-center text-sm text-[#1a2560]/55">No products found.</p>
         )}
         {list.map((p) => (
           <div
             key={p.id}
-            className="flex items-center gap-4 border-b border-[#f3d9d4]/50 p-3 last:border-0 hover:bg-[#f3d9d4]/15"
+            className="flex items-center gap-4 border-b border-[#fde2e3]/50 p-3 last:border-0 hover:bg-[#fde2e3]/15"
           >
-            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#f6ede0]/60">
+            <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#fdeee6]/60">
               {p.image && <img src={p.image} alt="" className="h-full w-full object-cover" />}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-[#4a3f3a]">{p.name}</p>
-              <p className="truncate text-[0.68rem] text-[#4a3f3a]/55">
+              <p className="truncate text-sm font-medium text-[#1a2560]">{p.name}</p>
+              <p className="truncate text-[0.68rem] text-[#1a2560]/55">
                 {p.category}
                 {p.subcategory ? ` · ${p.subcategory}` : ""}
                 {p.badge ? ` · ${p.badge}` : ""}
               </p>
             </div>
-            <span className="shrink-0 text-sm text-[#b87168]">{formatPrice(p.price)}</span>
+            <span className="shrink-0 text-sm text-[#d9101f]">{formatPrice(p.price)}</span>
             <button
               onClick={() => setDraft({ ...p })}
-              className="shrink-0 rounded-full px-3 py-1.5 text-[0.6rem] tracking-[0.16em] uppercase text-[#4a3f3a]/70 ring-1 ring-[#e8b4ad]/40 hover:text-[#b87168]"
+              className="shrink-0 rounded-full px-3 py-1.5 text-[0.6rem] tracking-[0.16em] uppercase text-[#1a2560]/70 ring-1 ring-[#f7a1a6]/40 hover:text-[#d9101f]"
             >
               Edit
             </button>
             <button
               onClick={() => confirm(`Delete "${p.name}"?`) && deleteProduct(p.id)}
-              className="shrink-0 rounded-full px-3 py-1.5 text-[0.6rem] tracking-[0.16em] uppercase text-[#4a3f3a]/40 hover:text-[#b87168]"
+              className="shrink-0 rounded-full px-3 py-1.5 text-[0.6rem] tracking-[0.16em] uppercase text-[#1a2560]/40 hover:text-[#d9101f]"
             >
               Delete
             </button>
@@ -653,27 +650,27 @@ function CategoriesTab() {
         const expanded = open === c.slug;
         const subs = productsBySubcategory(c.slug);
         return (
-          <div key={c.slug} className="rounded-2xl bg-white/60 ring-1 ring-[#e8b4ad]/30 overflow-hidden">
+          <div key={c.slug} className="rounded-2xl bg-white/60 ring-1 ring-[#f7a1a6]/30 overflow-hidden">
             <div className="flex items-center gap-4 p-3">
-              <div className="h-14 w-20 shrink-0 overflow-hidden rounded-xl bg-[#f6ede0]/60">
+              <div className="h-14 w-20 shrink-0 overflow-hidden rounded-xl bg-[#fdeee6]/60">
                 {c.image && <img src={c.image} alt="" className="h-full w-full object-cover" />}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-[#4a3f3a]">{c.name}</p>
-                <p className="text-[0.68rem] text-[#4a3f3a]/55">
+                <p className="truncate text-sm font-medium text-[#1a2560]">{c.name}</p>
+                <p className="text-[0.68rem] text-[#1a2560]/55">
                   {productsByCategory(c.slug).length} products · {subs.length} sub-categories
                 </p>
               </div>
               <button
                 onClick={() => setOpen(expanded ? null : c.slug)}
-                className="rounded-full px-4 py-1.5 text-[0.6rem] tracking-[0.16em] uppercase text-[#4a3f3a]/70 ring-1 ring-[#e8b4ad]/40 hover:text-[#b87168]"
+                className="rounded-full px-4 py-1.5 text-[0.6rem] tracking-[0.16em] uppercase text-[#1a2560]/70 ring-1 ring-[#f7a1a6]/40 hover:text-[#d9101f]"
               >
                 {expanded ? "Close" : "Edit"}
               </button>
             </div>
 
             {expanded && (
-              <div className="border-t border-[#f3d9d4]/50 p-5 grid gap-4">
+              <div className="border-t border-[#fde2e3]/50 p-5 grid gap-4">
                 <Field label="Category cover image">
                   <ImagePicker
                     value={c.image}
@@ -699,14 +696,14 @@ function CategoriesTab() {
 
                 {subs.length > 0 && (
                   <div>
-                    <p className="text-[0.62rem] tracking-[0.2em] uppercase text-[#4a3f3a]/55 mb-3">
+                    <p className="text-[0.62rem] tracking-[0.2em] uppercase text-[#1a2560]/55 mb-3">
                       Sub-category images
                     </p>
                     <div className="grid gap-4">
                       {subs.map((s) => (
                         <div key={s.name}>
-                          <p className="text-xs text-[#4a3f3a]/75 mb-1.5">
-                            {s.name} <span className="text-[#4a3f3a]/40">({s.items.length})</span>
+                          <p className="text-xs text-[#1a2560]/75 mb-1.5">
+                            {s.name} <span className="text-[#1a2560]/40">({s.items.length})</span>
                           </p>
                           <ImagePicker
                             value={s.image}
@@ -725,6 +722,8 @@ function CategoriesTab() {
     </div>
   );
 }
+
+type StrKey = { [K in keyof Settings]: Settings[K] extends string ? K : never }[keyof Settings];
 
 function SettingsTab() {
   const { settings, updateSettings, catalog, importCatalog, resetAll } = useCatalog();
@@ -754,62 +753,203 @@ function SettingsTab() {
     r.readAsText(f);
   };
 
+  /* ---- small form helpers ---- */
+  const text = (k: StrKey, label: string, placeholder = "") => (
+    <Field label={label}>
+      <input
+        value={settings[k]}
+        placeholder={placeholder}
+        onChange={(e) => updateSettings({ [k]: e.target.value } as Partial<Settings>)}
+        className={inputCls}
+      />
+    </Field>
+  );
+  const area = (k: StrKey, label: string, rows = 3, placeholder = "") => (
+    <Field label={label}>
+      <textarea
+        rows={rows}
+        value={settings[k]}
+        placeholder={placeholder}
+        onChange={(e) => updateSettings({ [k]: e.target.value } as Partial<Settings>)}
+        className={inputCls}
+      />
+    </Field>
+  );
+  const image = (k: StrKey, label: string) => (
+    <Field label={label}>
+      <ImagePicker value={settings[k]} onChange={(v) => updateSettings({ [k]: v } as Partial<Settings>)} />
+    </Field>
+  );
+  const toggle = (k: "heroCardShow" | "showTestimonials", label: string) => (
+    <label className="flex items-center gap-3 text-sm text-[#1a2560]">
+      <input
+        type="checkbox"
+        checked={settings[k]}
+        onChange={(e) => updateSettings({ [k]: e.target.checked } as Partial<Settings>)}
+        className="h-4 w-4 accent-[#d9101f]"
+      />
+      {label}
+    </label>
+  );
+  const card = (title: string, hint: string, children: React.ReactNode) => (
+    <div className="grid gap-4 rounded-2xl bg-white/60 p-5 ring-1 ring-[#f7a1a6]/30">
+      <div>
+        <p className="font-serif text-lg text-[#1a2560]">{title}</p>
+        {hint && <p className="mt-1 text-xs leading-relaxed text-[#1a2560]/60">{hint}</p>}
+      </div>
+      {children}
+    </div>
+  );
+
   return (
-    <div className="grid gap-6 max-w-xl">
-      <Field label="Instagram handle (without @)">
-        <input
-          value={settings.igHandle}
-          onChange={(e) => updateSettings({ igHandle: e.target.value.replace(/^@/, "") })}
-          className={inputCls}
-        />
-      </Field>
+    <div className="grid gap-6 max-w-2xl">
+      <p className="rounded-xl bg-[#fde2e3]/40 px-4 py-3 text-xs leading-relaxed text-[#1a2560]/75">
+        Change anything below, then press <strong>Publish changes</strong> (top right) to make it live for your customers.
+      </p>
 
-      <Field label="Free wrapping over (Rs)">
-        <input
-          type="number"
-          value={settings.freeWrapOver}
-          onChange={(e) => updateSettings({ freeWrapOver: Number(e.target.value) })}
-          className={inputCls}
-        />
-      </Field>
+      {card(
+        "Brand & logo",
+        "Your logo shows in the top bar, footer and browser tab. Use a PNG/WebP with a transparent background.",
+        <>
+          {text("siteName", "Shop name")}
+          {image("logoUrl", "Logo")}
+          {text("announcement", "Top announcement bar")}
+        </>
+      )}
 
-      <Field label="Top announcement bar">
-        <input
-          value={settings.announcement}
-          onChange={(e) => updateSettings({ announcement: e.target.value })}
-          className={inputCls}
-        />
-      </Field>
+      {card(
+        "Contact & WhatsApp orders",
+        "Customers' orders open in WhatsApp on this number. You can write it like 0334-9501696.",
+        <>
+          {text("whatsapp", "WhatsApp number (orders)", "0334-9501696")}
+          {text("phone", "Phone number (shown in footer)", "0334-9501696")}
+          {text("email", "Email address", "hello@yourshop.com")}
+          {area("address", "Address", 2, "Shop / studio address")}
+          {area("hours", "Opening hours (optional)", 2, "Mon–Sat, 10am – 8pm")}
+        </>
+      )}
 
-      <div className="rounded-2xl bg-white/60 p-5 ring-1 ring-[#e8b4ad]/30">
-        <p className="font-serif text-lg text-[#4a3f3a]">Backup & restore</p>
-        <p className="mt-1.5 text-xs leading-relaxed text-[#4a3f3a]/60">
-          Your changes are saved in this browser. Download a backup file to keep them safe,
-          or to move them to another device.
+      {card(
+        "Social accounts",
+        "Paste a username or the full link. Leave a box empty to hide that icon.",
+        <>
+          {text("igHandle", "Instagram", "mamas_crochet_world")}
+          {text("facebook", "Facebook page", "https://facebook.com/yourpage")}
+          {text("pinterest", "Pinterest", "https://pinterest.com/yourname")}
+          {text("tiktok", "TikTok", "yourname")}
+          {text("youtube", "YouTube", "yourchannel")}
+        </>
+      )}
+
+      {card(
+        "Delivery",
+        "",
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Free wrapping & delivery over (Rs)">
+            <input type="number" value={settings.freeWrapOver}
+              onChange={(e) => updateSettings({ freeWrapOver: Number(e.target.value) })} className={inputCls} />
+          </Field>
+          <Field label="Delivery charge below that (Rs)">
+            <input type="number" value={settings.deliveryFee}
+              onChange={(e) => updateSettings({ deliveryFee: Number(e.target.value) })} className={inputCls} />
+          </Field>
+        </div>
+      )}
+
+      {card(
+        "Home page banner",
+        "The big headline and photo at the top of your home page.",
+        <>
+          {text("heroEyebrow", "Small line above the headline")}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {text("heroLine1", "Headline – first word(s)")}
+            {text("heroScript", "Headline – fancy red word")}
+            {text("heroLine2", "Headline – second line")}
+            {text("heroLine3", "Headline – green last line")}
+          </div>
+          {area("heroText", "Paragraph under the headline", 3)}
+          {text("heroButton", "Button text")}
+          {image("heroImage", "Banner photo")}
+          <div className="grid gap-4 sm:grid-cols-3">
+            {text("stat1Value", "Number 1")}{text("stat2Value", "Number 2")}{text("stat3Value", "Number 3")}
+            {text("stat1Label", "Label 1")}{text("stat2Label", "Label 2")}{text("stat3Label", "Label 3")}
+          </div>
+          {toggle("heroCardShow", "Show the small product card on the banner")}
+          {settings.heroCardShow && (
+            <div className="grid gap-4 rounded-xl bg-[#fdeee6]/40 p-4">
+              {text("heroCardTitle", "Card title")}
+              <div className="grid gap-4 sm:grid-cols-2">
+                {text("heroCardPrice", "Card price")}
+                {text("heroCardNote", "Small text (e.g. 312 reviews — clear it to hide)")}
+              </div>
+              {image("heroCardImage", "Card photo")}
+            </div>
+          )}
+        </>
+      )}
+
+      {card(
+        "Highlights bar",
+        "The strip under the banner. One highlight per line (up to 6).",
+        area("valueBar", "Highlights", 5)
+      )}
+
+      {card(
+        "Our story section",
+        "",
+        <>
+          {text("storyEyebrow", "Small heading")}
+          {text("storyTitle", "Title")}
+          {area("storyP1", "First paragraph", 4)}
+          {area("storyP2", "Second paragraph", 3)}
+          {area("storyFeatures", "Four boxes — one per line, written as  Title | Description", 5)}
+          {image("storyImage", "Main photo")}
+          {image("storyImage2", "Small second photo")}
+          <div className="grid gap-4 sm:grid-cols-2">
+            {text("founderName", "Name under the story")}
+            {text("founderRole", "Role")}
+          </div>
+          {toggle("showTestimonials", "Show the customer reviews section on the home page")}
+        </>
+      )}
+
+      {card(
+        "Footer",
+        "",
+        <>
+          {area("footerAbout", "Short text under the logo", 3)}
+          {text("copyright", "Text after © (e.g. Stitched with love.)")}
+        </>
+      )}
+
+      <div className="rounded-2xl bg-white/60 p-5 ring-1 ring-[#f7a1a6]/30">
+        <p className="font-serif text-lg text-[#1a2560]">Backup & restore</p>
+        <p className="mt-1.5 text-xs leading-relaxed text-[#1a2560]/60">
+          Download a backup file of your products, categories and settings, or restore one.
         </p>
         <div className="mt-4 flex flex-wrap gap-2">
           <button
             onClick={exportJson}
-            className="rounded-full bg-[#4a3f3a] px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fdfaf4] hover:bg-[#b87168] transition"
+            className="rounded-full bg-[#1a2560] px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
           >
             ↓ Download backup
           </button>
           <button
             onClick={() => fileRef.current?.click()}
-            className="rounded-full px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#4a3f3a]/70 ring-1 ring-[#e8b4ad]/40 hover:text-[#b87168]"
+            className="rounded-full px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#1a2560]/70 ring-1 ring-[#f7a1a6]/40 hover:text-[#d9101f]"
           >
             ↑ Restore backup
           </button>
           <button
             onClick={() =>
-              confirm("Discard ALL your changes and go back to the original catalog?") && resetAll()
+              confirm("Discard ALL your unpublished changes and go back to the original catalog?") && resetAll()
             }
-            className="rounded-full px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#4a3f3a]/40 hover:text-[#b87168]"
+            className="rounded-full px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#1a2560]/40 hover:text-[#d9101f]"
           >
             Reset everything
           </button>
         </div>
-        {msg && <p className="mt-3 text-xs text-[#b87168]">{msg}</p>}
+        {msg && <p className="mt-3 text-xs text-[#d9101f]">{msg}</p>}
         <input
           ref={fileRef}
           type="file"
@@ -845,11 +985,11 @@ const STATUS_LABEL: Record<Order["status"], string> = {
 };
 
 const STATUS_STYLE: Record<Order["status"], string> = {
-  new: "bg-[#b87168] text-white",
-  confirmed: "bg-[#e8b4ad]/50 text-[#7a4b44]",
-  shipped: "bg-[#d9d3e4]/70 text-[#544a63]",
-  completed: "bg-[#dbe5d6] text-[#4b5c44]",
-  cancelled: "bg-[#e5e0da] text-[#6b625b]",
+  new: "bg-[#d9101f] text-white",
+  confirmed: "bg-[#f7a1a6]/50 text-[#8f0f1b]",
+  shipped: "bg-[#e4d6f6]/70 text-[#3c2a78]",
+  completed: "bg-[#d8f0e3] text-[#1d5a3f]",
+  cancelled: "bg-[#e6e3ee] text-[#4b5380]",
 };
 
 function OrdersTab() {
@@ -863,17 +1003,24 @@ function OrdersTab() {
     setErr("");
     try {
       const token = await getToken();
-      const res = await fetch("/api/orders", {
-        headers: token ? { authorization: `Bearer ${token}` } : {},
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/orders?select=*&order=created_at.desc&limit=500`, {
+        headers: sbHeaders(token),
       });
       if (!res.ok) {
-        const e = await res.json().catch(() => ({}));
-        setErr(e.error ?? "Could not load orders.");
+        setErr(await sbError(res, "Could not load orders."));
         setOrders([]);
         return;
       }
-      const out = await res.json();
-      setOrders(out.orders ?? []);
+      const rows = (await res.json()) as {
+        id: string; ref: string; created_at: string; status: Order["status"];
+        customer: Order["customer"]; items: OrderLine[]; subtotal: number; delivery: number; total: number;
+      }[];
+      setOrders(
+        rows.map((r) => ({
+          id: r.id, ref: r.ref, createdAt: r.created_at, status: r.status,
+          customer: r.customer, items: r.items, subtotal: r.subtotal, delivery: r.delivery, total: r.total,
+        }))
+      );
     } catch {
       setErr("Could not reach the server.");
       setOrders([]);
@@ -882,17 +1029,22 @@ function OrdersTab() {
 
   useEffect(() => { load(); }, []);
 
-  const patch = async (body: Record<string, unknown>) => {
+  const patch = async (body: { id: string; status?: Order["status"]; delete?: boolean }) => {
     const token = await getToken();
-    await fetch("/api/orders", {
-      method: "PATCH",
-      headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify(body),
-    });
+    const url = `${SUPABASE_URL}/rest/v1/orders?id=eq.${encodeURIComponent(body.id)}`;
+    if (body.delete) {
+      await fetch(url, { method: "DELETE", headers: sbHeaders(token) });
+    } else {
+      await fetch(url, {
+        method: "PATCH",
+        headers: sbHeaders(token, { "content-type": "application/json" }),
+        body: JSON.stringify({ status: body.status }),
+      });
+    }
     load();
   };
 
-  if (orders === null) return <p className="text-sm text-[#4a3f3a]/55">Loading orders…</p>;
+  if (orders === null) return <p className="text-sm text-[#1a2560]/55">Loading orders…</p>;
 
   const shown = filter === "all" ? orders : orders.filter((o) => o.status === filter);
   const newCount = orders.filter((o) => o.status === "new").length;
@@ -905,27 +1057,27 @@ function OrdersTab() {
             key={f}
             onClick={() => setFilter(f)}
             className={`rounded-full px-4 py-2 text-[0.6rem] tracking-[0.18em] uppercase transition ${
-              filter === f ? "bg-[#4a3f3a] text-[#fdfaf4]" : "text-[#4a3f3a]/65 ring-1 ring-[#e8b4ad]/40 hover:text-[#b87168]"
+              filter === f ? "bg-[#1a2560] text-[#fffaf6]" : "text-[#1a2560]/65 ring-1 ring-[#f7a1a6]/40 hover:text-[#d9101f]"
             }`}
           >
             {f === "all" ? `All (${orders.length})` : `${STATUS_LABEL[f]} (${orders.filter((o) => o.status === f).length})`}
           </button>
         ))}
-        <button onClick={load} className="ml-auto rounded-full px-4 py-2 text-[0.6rem] tracking-[0.18em] uppercase text-[#4a3f3a]/65 ring-1 ring-[#e8b4ad]/40 hover:text-[#b87168]">
+        <button onClick={load} className="ml-auto rounded-full px-4 py-2 text-[0.6rem] tracking-[0.18em] uppercase text-[#1a2560]/65 ring-1 ring-[#f7a1a6]/40 hover:text-[#d9101f]">
           ↻ Refresh
         </button>
       </div>
 
       {newCount > 0 && (
-        <p className="mt-4 rounded-xl bg-[#f3d9d4]/50 px-4 py-3 text-sm text-[#b87168]">
+        <p className="mt-4 rounded-xl bg-[#fde2e3]/50 px-4 py-3 text-sm text-[#d9101f]">
           🔔 You have {newCount} new order{newCount > 1 ? "s" : ""} waiting.
         </p>
       )}
-      {err && <p className="mt-4 rounded-xl bg-[#f3d9d4]/50 px-4 py-3 text-sm text-[#b87168]">{err}</p>}
+      {err && <p className="mt-4 rounded-xl bg-[#fde2e3]/50 px-4 py-3 text-sm text-[#d9101f]">{err}</p>}
 
       <div className="mt-6 grid gap-3">
         {shown.length === 0 && (
-          <p className="rounded-2xl bg-white/60 p-8 text-center text-sm text-[#4a3f3a]/55 ring-1 ring-[#e8b4ad]/30">
+          <p className="rounded-2xl bg-white/60 p-8 text-center text-sm text-[#1a2560]/55 ring-1 ring-[#f7a1a6]/30">
             No orders here yet.
           </p>
         )}
@@ -933,77 +1085,77 @@ function OrdersTab() {
         {shown.map((o) => {
           const expanded = openId === o.id;
           return (
-            <div key={o.id} className="rounded-2xl bg-white/60 ring-1 ring-[#e8b4ad]/30 overflow-hidden">
+            <div key={o.id} className="rounded-2xl bg-white/60 ring-1 ring-[#f7a1a6]/30 overflow-hidden">
               <button
                 onClick={() => setOpenId(expanded ? null : o.id)}
-                className="flex w-full flex-wrap items-center gap-3 p-4 text-left hover:bg-[#f3d9d4]/15"
+                className="flex w-full flex-wrap items-center gap-3 p-4 text-left hover:bg-[#fde2e3]/15"
               >
                 <span className={`rounded-full px-2.5 py-1 text-[0.55rem] font-semibold tracking-[0.14em] uppercase ${STATUS_STYLE[o.status]}`}>
                   {STATUS_LABEL[o.status]}
                 </span>
-                <span className="font-serif text-[#4a3f3a]">{o.customer.name}</span>
-                <span className="text-xs text-[#4a3f3a]/55">{o.customer.city}</span>
-                <span className="text-[0.65rem] text-[#4a3f3a]/40">{o.ref}</span>
-                <span className="ml-auto text-sm text-[#b87168]">{formatPrice(o.total)}</span>
-                <span className="text-[0.65rem] text-[#4a3f3a]/45">
+                <span className="font-serif text-[#1a2560]">{o.customer.name}</span>
+                <span className="text-xs text-[#1a2560]/55">{o.customer.city}</span>
+                <span className="text-[0.65rem] text-[#1a2560]/40">{o.ref}</span>
+                <span className="ml-auto text-sm text-[#d9101f]">{formatPrice(o.total)}</span>
+                <span className="text-[0.65rem] text-[#1a2560]/45">
                   {new Date(o.createdAt).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short" })}
                 </span>
               </button>
 
               {expanded && (
-                <div className="border-t border-[#f3d9d4]/50 p-5 grid gap-4 md:grid-cols-2">
+                <div className="border-t border-[#fde2e3]/50 p-5 grid gap-4 md:grid-cols-2">
                   <div>
-                    <p className="text-[0.62rem] tracking-[0.2em] uppercase text-[#4a3f3a]/55 mb-2">Customer</p>
-                    <p className="text-sm text-[#4a3f3a]">{o.customer.name}</p>
-                    <p className="text-sm text-[#4a3f3a]/75">
-                      <a href={`tel:${o.customer.phone}`} className="hover:text-[#b87168]">{o.customer.phone}</a>
+                    <p className="text-[0.62rem] tracking-[0.2em] uppercase text-[#1a2560]/55 mb-2">Customer</p>
+                    <p className="text-sm text-[#1a2560]">{o.customer.name}</p>
+                    <p className="text-sm text-[#1a2560]/75">
+                      <a href={`tel:${o.customer.phone}`} className="hover:text-[#d9101f]">{o.customer.phone}</a>
                       {" · "}
                       <a
-                        href={`https://wa.me/${o.customer.phone.replace(/[^0-9]/g, "").replace(/^0/, "92")}`}
+                        href={waLink(o.customer.phone)}
                         target="_blank" rel="noopener noreferrer"
-                        className="text-[#b87168] hover:underline"
+                        className="text-[#d9101f] hover:underline"
                       >
                         WhatsApp
                       </a>
                     </p>
-                    {o.customer.email && <p className="text-sm text-[#4a3f3a]/75">{o.customer.email}</p>}
-                    <p className="mt-2 text-sm leading-relaxed text-[#4a3f3a]/75">
+                    {o.customer.email && <p className="text-sm text-[#1a2560]/75">{o.customer.email}</p>}
+                    <p className="mt-2 text-sm leading-relaxed text-[#1a2560]/75">
                       {o.customer.address}<br />{o.customer.city}
                     </p>
                     {o.customer.notes && (
-                      <p className="mt-2 rounded-xl bg-[#f3d9d4]/30 p-3 text-xs italic text-[#4a3f3a]/75">
+                      <p className="mt-2 rounded-xl bg-[#fde2e3]/30 p-3 text-xs italic text-[#1a2560]/75">
                         “{o.customer.notes}”
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <p className="text-[0.62rem] tracking-[0.2em] uppercase text-[#4a3f3a]/55 mb-2">Items</p>
+                    <p className="text-[0.62rem] tracking-[0.2em] uppercase text-[#1a2560]/55 mb-2">Items</p>
                     {o.items.map((i) => (
-                      <div key={i.id} className="flex justify-between gap-3 text-sm text-[#4a3f3a]/80">
+                      <div key={i.id} className="flex justify-between gap-3 text-sm text-[#1a2560]/80">
                         <span className="min-w-0 truncate">{i.name} × {i.qty}</span>
                         <span className="shrink-0">{formatPrice(i.price * i.qty)}</span>
                       </div>
                     ))}
-                    <div className="mt-2 border-t border-[#e8b4ad]/30 pt-2 text-sm">
-                      <div className="flex justify-between text-[#4a3f3a]/65">
+                    <div className="mt-2 border-t border-[#f7a1a6]/30 pt-2 text-sm">
+                      <div className="flex justify-between text-[#1a2560]/65">
                         <span>Delivery</span><span>{o.delivery === 0 ? "Free" : formatPrice(o.delivery)}</span>
                       </div>
-                      <div className="flex justify-between font-serif text-lg text-[#4a3f3a]">
+                      <div className="flex justify-between font-serif text-lg text-[#1a2560]">
                         <span>Total</span><span>{formatPrice(o.total)}</span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="md:col-span-2 flex flex-wrap items-center gap-2 border-t border-[#f3d9d4]/50 pt-4">
-                    <span className="text-[0.62rem] tracking-[0.2em] uppercase text-[#4a3f3a]/55">Mark as</span>
+                  <div className="md:col-span-2 flex flex-wrap items-center gap-2 border-t border-[#fde2e3]/50 pt-4">
+                    <span className="text-[0.62rem] tracking-[0.2em] uppercase text-[#1a2560]/55">Mark as</span>
                     {(["new", "confirmed", "shipped", "completed", "cancelled"] as const).map((st) => (
                       <button
                         key={st}
                         onClick={() => patch({ id: o.id, status: st })}
                         disabled={o.status === st}
                         className={`rounded-full px-3.5 py-1.5 text-[0.58rem] tracking-[0.16em] uppercase transition ${
-                          o.status === st ? STATUS_STYLE[st] + " opacity-100" : "text-[#4a3f3a]/60 ring-1 ring-[#e8b4ad]/40 hover:text-[#b87168]"
+                          o.status === st ? STATUS_STYLE[st] + " opacity-100" : "text-[#1a2560]/60 ring-1 ring-[#f7a1a6]/40 hover:text-[#d9101f]"
                         }`}
                       >
                         {STATUS_LABEL[st]}
@@ -1011,7 +1163,7 @@ function OrdersTab() {
                     ))}
                     <button
                       onClick={() => confirm(`Delete order ${o.ref}?`) && patch({ id: o.id, delete: true })}
-                      className="ml-auto rounded-full px-3.5 py-1.5 text-[0.58rem] tracking-[0.16em] uppercase text-[#4a3f3a]/40 hover:text-[#b87168]"
+                      className="ml-auto rounded-full px-3.5 py-1.5 text-[0.58rem] tracking-[0.16em] uppercase text-[#1a2560]/40 hover:text-[#d9101f]"
                     >
                       Delete
                     </button>
@@ -1058,9 +1210,9 @@ export default function AdminPage() {
     <div className="mx-auto max-w-6xl px-6 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-[0.7rem] tracking-[0.32em] uppercase text-[#b87168]">Admin Panel</p>
-          <h1 className="font-serif mt-2 text-4xl text-[#4a3f3a]">Manage your shop</h1>
-          <p className="mt-1.5 text-xs text-[#4a3f3a]/55">
+          <p className="text-[0.7rem] tracking-[0.32em] uppercase text-[#d9101f]">Admin Panel</p>
+          <h1 className="font-serif mt-2 text-4xl text-[#1a2560]">Manage your shop</h1>
+          <p className="mt-1.5 text-xs text-[#1a2560]/55">
             Signed in as {email}
             {lastPublished && (
               <span className="ml-2">
@@ -1076,10 +1228,10 @@ export default function AdminPage() {
               disabled={publishing || (!isDirty && !done)}
               className={`rounded-full px-6 py-2.5 text-[0.62rem] font-medium tracking-[0.2em] uppercase transition disabled:opacity-40 ${
                 done
-                  ? "bg-[#7d9b76] text-white"
+                  ? "bg-[#3f9b6c] text-white"
                   : isDirty
-                  ? "bg-[#b87168] text-white hover:bg-[#4a3f3a] animate-pulse"
-                  : "bg-[#4a3f3a] text-[#fdfaf4]"
+                  ? "bg-[#d9101f] text-white hover:bg-[#1a2560] animate-pulse"
+                  : "bg-[#1a2560] text-[#fffaf6]"
               }`}
             >
               {publishing ? "Publishing…" : done ? "✓ Live on your site" : isDirty ? "● Publish changes" : "Published"}
@@ -1087,13 +1239,13 @@ export default function AdminPage() {
           )}
           <button
             onClick={() => navigate({ name: "home" })}
-            className="rounded-full px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#4a3f3a]/70 ring-1 ring-[#e8b4ad]/40 hover:text-[#b87168]"
+            className="rounded-full px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#1a2560]/70 ring-1 ring-[#f7a1a6]/40 hover:text-[#d9101f]"
           >
             View shop
           </button>
           <button
             onClick={logout}
-            className="rounded-full px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#4a3f3a]/70 ring-1 ring-[#e8b4ad]/40 hover:text-[#b87168]"
+            className="rounded-full px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#1a2560]/70 ring-1 ring-[#f7a1a6]/40 hover:text-[#d9101f]"
           >
             Sign out
           </button>
@@ -1101,32 +1253,32 @@ export default function AdminPage() {
       </div>
 
       {publishError && (
-        <p className="mt-4 rounded-xl bg-[#f3d9d4]/50 px-4 py-3 text-sm text-[#b87168]">
+        <p className="mt-4 rounded-xl bg-[#fde2e3]/50 px-4 py-3 text-sm text-[#d9101f]">
           {publishError}
         </p>
       )}
       {!hasIdentity && (
-        <p className="mt-4 rounded-xl bg-[#f3d9d4]/40 px-4 py-3 text-xs leading-relaxed text-[#4a3f3a]/70">
-          <strong>Preview mode.</strong> Changes are saved in this browser only.
-          Deploy to Netlify and enable Identity to publish changes live for your customers.
+        <p className="mt-4 rounded-xl bg-[#fde2e3]/40 px-4 py-3 text-xs leading-relaxed text-[#1a2560]/70">
+          <strong>Preview mode.</strong> Supabase is not connected, so changes stay in this browser only.
+          Add your Supabase keys (see SETUP.md) to publish changes live for your customers.
         </p>
       )}
       {isDirty && hasIdentity && (
-        <p className="mt-4 rounded-xl bg-[#f3d9d4]/40 px-4 py-3 text-xs text-[#4a3f3a]/70">
+        <p className="mt-4 rounded-xl bg-[#fde2e3]/40 px-4 py-3 text-xs text-[#1a2560]/70">
           You have unpublished changes — press <strong>Publish changes</strong> when you're ready
           for customers to see them.
         </p>
       )}
 
-      <div className="mt-8 flex flex-wrap gap-2 border-b border-[#e8b4ad]/30 pb-4">
+      <div className="mt-8 flex flex-wrap gap-2 border-b border-[#f7a1a6]/30 pb-4">
         {tabs.map((t) => (
           <button
             key={t.id}
             onClick={() => setTab(t.id)}
             className={`rounded-full px-5 py-2.5 text-[0.62rem] tracking-[0.2em] uppercase transition ${
               tab === t.id
-                ? "bg-[#4a3f3a] text-[#fdfaf4]"
-                : "text-[#4a3f3a]/65 ring-1 ring-[#e8b4ad]/40 hover:text-[#b87168]"
+                ? "bg-[#1a2560] text-[#fffaf6]"
+                : "text-[#1a2560]/65 ring-1 ring-[#f7a1a6]/40 hover:text-[#d9101f]"
             }`}
           >
             {t.label}

@@ -1,5 +1,5 @@
 {
-  "name": "react-vite-tailwind",
+  "name": "mamas-crochet-world",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,15 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "build:single": "SINGLEFILE=1 vite build",
-    "dev:netlify": "netlify dev"
+    "build:single": "SINGLEFILE=1 vite build"
   },
   "dependencies": {
     "clsx": "2.1.1",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "tailwind-merge": "3.4.0",
-    "@netlify/blobs": "^8.1.0"
+    "tailwind-merge": "3.4.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.1.17",
@@ -26,7 +24,6 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
     "vite": "7.2.4",
-    "vite-plugin-singlefile": "2.3.0",
-    "@netlify/functions": "^2.8.2"
+    "vite-plugin-singlefile": "2.3.0"
   }
 }

@@ -15,16 +15,16 @@ export default function ProductPage({ id }: { id: string }) {
   if (!product) {
     return (
       <section className="mx-auto max-w-3xl px-6 py-32 text-center">
-        <p className="text-[0.7rem] tracking-[0.32em] uppercase text-[#b87168]">Little Oops</p>
-        <h1 className="font-serif mt-4 text-4xl text-[#4a3f3a]">
+        <p className="text-[0.7rem] tracking-[0.32em] uppercase text-[#d9101f]">Little Oops</p>
+        <h1 className="font-serif mt-4 text-4xl text-[#1a2560]">
           We couldn't find that piece.
         </h1>
-        <p className="mt-4 text-[#4a3f3a]/70">
+        <p className="mt-4 text-[#1a2560]/70">
           It may have found a new home, or perhaps we're still stitching it.
         </p>
         <button
           onClick={() => navigate({ name: "home" })}
-          className="mt-8 rounded-full bg-[#4a3f3a] px-8 py-3 text-xs font-medium tracking-[0.22em] uppercase text-[#fdfaf4] hover:bg-[#b87168] transition"
+          className="mt-8 rounded-full bg-[#1a2560] px-8 py-3 text-xs font-medium tracking-[0.22em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
         >
           Back to Shop
         </button>
@@ -68,23 +68,23 @@ export default function ProductPage({ id }: { id: string }) {
   return (
     <div className="relative">
       {/* Soft decorative blobs */}
-      <div className="pointer-events-none absolute top-0 -left-24 h-96 w-96 rounded-full bg-[#f3d9d4]/40 blur-3xl" />
-      <div className="pointer-events-none absolute top-40 -right-24 h-96 w-96 rounded-full bg-[#d9d3e4]/40 blur-3xl" />
+      <div className="pointer-events-none absolute top-0 -left-24 h-96 w-96 rounded-full bg-[#fde2e3]/40 blur-3xl" />
+      <div className="pointer-events-none absolute top-40 -right-24 h-96 w-96 rounded-full bg-[#e4d6f6]/40 blur-3xl" />
 
       {/* Breadcrumb */}
-      <div className="relative mx-auto max-w-7xl px-6 pt-8 text-xs tracking-[0.18em] uppercase text-[#4a3f3a]/60">
-        <button onClick={() => navigate({ name: "home" })} className="hover:text-[#b87168]">Home</button>
+      <div className="relative mx-auto max-w-7xl px-6 pt-8 text-xs tracking-[0.18em] uppercase text-[#1a2560]/60">
+        <button onClick={() => navigate({ name: "home" })} className="hover:text-[#d9101f]">Home</button>
         <span className="mx-2">·</span>
-        <button onClick={() => navigate({ name: "shop" })} className="hover:text-[#b87168]">Shop</button>
+        <button onClick={() => navigate({ name: "shop" })} className="hover:text-[#d9101f]">Shop</button>
         <span className="mx-2">·</span>
         <button
           onClick={() => navigate({ name: "category", slug: product.categorySlug })}
-          className="hover:text-[#b87168]"
+          className="hover:text-[#d9101f]"
         >
           {product.category}
         </button>
         <span className="mx-2">·</span>
-        <span className="text-[#4a3f3a]">{product.name}</span>
+        <span className="text-[#1a2560]">{product.name}</span>
       </div>
 
       {/* Main gallery + details */}
@@ -100,8 +100,8 @@ export default function ProductPage({ id }: { id: string }) {
                   onClick={() => setActiveImg(g)}
                   className={`overflow-hidden rounded-2xl aspect-square ring-1 transition ${
                     activeImg === g
-                      ? "ring-2 ring-[#b87168]"
-                      : "ring-[#e8b4ad]/30 hover:ring-[#d99a93]"
+                      ? "ring-2 ring-[#d9101f]"
+                      : "ring-[#f7a1a6]/30 hover:ring-[#f27c84]"
                   }`}
                 >
                   <img src={g} alt="" className="h-full w-full object-cover" />
@@ -111,18 +111,18 @@ export default function ProductPage({ id }: { id: string }) {
 
             {/* Main image */}
             <div className="col-span-10 order-1 md:order-2">
-              <div className="relative overflow-hidden rounded-[36px] ring-1 ring-white shadow-[0_30px_80px_-40px_rgba(184,113,104,0.35)]">
+              <div className="relative overflow-hidden rounded-[36px] ring-1 ring-white shadow-[0_30px_80px_-40px_rgba(217,16,31,0.35)]">
                 <img
                   src={activeImg}
                   alt={product.name}
                   className="w-full h-[560px] md:h-[680px] object-cover"
                 />
                 {product.badge && (
-                  <span className="absolute top-5 left-5 rounded-full bg-[#fdfaf4]/95 px-4 py-1.5 text-[0.65rem] font-medium tracking-[0.22em] uppercase text-[#b87168] backdrop-blur-sm">
+                  <span className="absolute top-5 left-5 rounded-full bg-[#fffaf6]/95 px-4 py-1.5 text-[0.65rem] font-medium tracking-[0.22em] uppercase text-[#d9101f] backdrop-blur-sm">
                     {product.badge}
                   </span>
                 )}
-                <div className="absolute bottom-5 right-5 grid h-16 w-16 place-items-center rounded-full bg-[#fdfaf4]/95 text-center text-[0.5rem] tracking-[0.22em] uppercase text-[#b87168] shadow-lg">
+                <div className="absolute bottom-5 right-5 grid h-16 w-16 place-items-center rounded-full bg-[#fffaf6]/95 text-center text-[0.5rem] tracking-[0.22em] uppercase text-[#d9101f] shadow-lg">
                   <span>Made<br />with ♥</span>
                 </div>
               </div>
@@ -132,38 +132,38 @@ export default function ProductPage({ id }: { id: string }) {
 
         {/* Details */}
         <div className="lg:col-span-5 float-up" style={{ animationDelay: "120ms" }}>
-          <p className="inline-flex items-center gap-2 text-[0.7rem] tracking-[0.32em] uppercase text-[#b87168]">
+          <p className="inline-flex items-center gap-2 text-[0.7rem] tracking-[0.32em] uppercase text-[#d9101f]">
             <SparkleIcon size={12} />
             {product.category}
           </p>
-          <h1 className="font-serif mt-4 text-4xl md:text-5xl leading-tight text-[#4a3f3a]">
+          <h1 className="font-serif mt-4 text-4xl md:text-5xl leading-tight text-[#1a2560]">
             {product.name}
           </h1>
           {product.tagline && (
-            <p className="font-script text-2xl text-[#b87168] mt-3">{product.tagline}</p>
+            <p className="font-script text-2xl text-[#d9101f] mt-3">{product.tagline}</p>
           )}
 
           <div className="mt-5 flex items-center gap-3">
-            <div className="flex items-center gap-1 text-[#d99a93]">
+            <div className="flex items-center gap-1 text-[#f27c84]">
               {Array.from({ length: 5 }).map((_, i) => (
                 <StarIcon key={i} size={14} className={i < (product.rating ?? 5) ? "" : "opacity-25"} />
               ))}
             </div>
-            <span className="text-xs text-[#4a3f3a]/60">
+            <span className="text-xs text-[#1a2560]/60">
               {(product.rating ?? 5).toFixed(1)} · {product.reviews ?? 0} loving reviews
             </span>
           </div>
 
           <div className="mt-6 flex items-baseline gap-3">
-            <span className="font-serif text-3xl text-[#4a3f3a]">{formatPrice(product.price)}</span>
-            <span className="text-xs text-[#4a3f3a]/50 line-through">{formatPrice(product.price * 1.25)}</span>
-            <span className="text-xs px-2 py-1 rounded-full bg-[#c5d3bf]/50 text-[#5d7a58]">
+            <span className="font-serif text-3xl text-[#1a2560]">{formatPrice(product.price)}</span>
+            <span className="text-xs text-[#1a2560]/50 line-through">{formatPrice(product.price * 1.25)}</span>
+            <span className="text-xs px-2 py-1 rounded-full bg-[#cdeedd]/50 text-[#1f7a52]">
               Save 20%
             </span>
           </div>
 
           {product.description && (
-            <p className="mt-6 text-[#4a3f3a]/75 leading-relaxed">
+            <p className="mt-6 text-[#1a2560]/75 leading-relaxed">
               {product.description}
             </p>
           )}
@@ -172,8 +172,8 @@ export default function ProductPage({ id }: { id: string }) {
           {product.colors && product.colors.length > 0 && (
             <div className="mt-7">
               <div className="flex items-center justify-between">
-                <p className="text-[0.7rem] tracking-[0.22em] uppercase text-[#4a3f3a]/70">Colour</p>
-                <p className="text-xs text-[#b87168]">{color}</p>
+                <p className="text-[0.7rem] tracking-[0.22em] uppercase text-[#1a2560]/70">Colour</p>
+                <p className="text-xs text-[#d9101f]">{color}</p>
               </div>
               <div className="mt-3 flex items-center gap-3">
                 {product.colors.map((c) => (
@@ -181,8 +181,8 @@ export default function ProductPage({ id }: { id: string }) {
                     key={c.name}
                     onClick={() => setColor(c.name)}
                     aria-label={c.name}
-                    className={`h-9 w-9 rounded-full ring-1 ring-[#e8b4ad]/40 transition ${
-                      color === c.name ? "ring-2 ring-offset-2 ring-offset-[#fdfaf4] ring-[#b87168]" : ""
+                    className={`h-9 w-9 rounded-full ring-1 ring-[#f7a1a6]/40 transition ${
+                      color === c.name ? "ring-2 ring-offset-2 ring-offset-[#fffaf6] ring-[#d9101f]" : ""
                     }`}
                     style={{ background: c.hex }}
                   />
@@ -195,8 +195,8 @@ export default function ProductPage({ id }: { id: string }) {
           {product.sizes && product.sizes.length > 0 && (
             <div className="mt-6">
               <div className="flex items-center justify-between">
-                <p className="text-[0.7rem] tracking-[0.22em] uppercase text-[#4a3f3a]/70">Size</p>
-                <button className="text-xs text-[#b87168] hover:text-[#4a3f3a]">Size guide</button>
+                <p className="text-[0.7rem] tracking-[0.22em] uppercase text-[#1a2560]/70">Size</p>
+                <button className="text-xs text-[#d9101f] hover:text-[#1a2560]">Size guide</button>
               </div>
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 {product.sizes.map((s) => (
@@ -205,8 +205,8 @@ export default function ProductPage({ id }: { id: string }) {
                     onClick={() => setSize(s)}
                     className={`min-w-[3rem] rounded-full px-4 py-2 text-xs tracking-[0.2em] uppercase transition ${
                       size === s
-                        ? "bg-[#4a3f3a] text-[#fdfaf4]"
-                        : "bg-white text-[#4a3f3a]/80 ring-1 ring-[#e8b4ad]/40 hover:ring-[#d99a93]"
+                        ? "bg-[#1a2560] text-[#fffaf6]"
+                        : "bg-white text-[#1a2560]/80 ring-1 ring-[#f7a1a6]/40 hover:ring-[#f27c84]"
                     }`}
                   >
                     {s}
@@ -218,11 +218,11 @@ export default function ProductPage({ id }: { id: string }) {
 
           {/* Quantity + Add */}
           <div className="mt-8 flex flex-col sm:flex-row gap-3">
-            <div className="inline-flex items-center rounded-full bg-white ring-1 ring-[#e8b4ad]/40">
+            <div className="inline-flex items-center rounded-full bg-white ring-1 ring-[#f7a1a6]/40">
               <button
                 onClick={() => setQty(Math.max(1, qty - 1))}
                 aria-label="Decrease quantity"
-                className="h-12 w-12 grid place-items-center text-[#4a3f3a]/70 hover:text-[#b87168]"
+                className="h-12 w-12 grid place-items-center text-[#1a2560]/70 hover:text-[#d9101f]"
               >
                 −
               </button>
@@ -230,14 +230,14 @@ export default function ProductPage({ id }: { id: string }) {
               <button
                 onClick={() => setQty(qty + 1)}
                 aria-label="Increase quantity"
-                className="h-12 w-12 grid place-items-center text-[#4a3f3a]/70 hover:text-[#b87168]"
+                className="h-12 w-12 grid place-items-center text-[#1a2560]/70 hover:text-[#d9101f]"
               >
                 +
               </button>
             </div>
             <button
               onClick={handleAdd}
-              className="flex-1 rounded-full bg-[#4a3f3a] px-8 py-4 text-xs font-medium tracking-[0.22em] uppercase text-[#fdfaf4] hover:bg-[#b87168] transition shadow-[0_18px_40px_-20px_rgba(74,63,58,0.55)]"
+              className="flex-1 rounded-full bg-[#1a2560] px-8 py-4 text-xs font-medium tracking-[0.22em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition shadow-[0_18px_40px_-20px_rgba(26,37,96,0.55)]"
             >
               {added ? "✿ Added to basket" : `Add to Basket · ${formatPrice(product.price * qty)}`}
             </button>
@@ -245,8 +245,8 @@ export default function ProductPage({ id }: { id: string }) {
               aria-label={wished ? "Remove from wishlist" : "Add to wishlist"}
               aria-pressed={wished}
               onClick={() => toggleWish(product.id)}
-              className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ring-1 ring-[#e8b4ad]/40 transition ${
-                wished ? "bg-[#b87168] text-white" : "bg-white text-[#b87168] hover:bg-[#f3d9d4]"
+              className={`grid h-12 w-12 shrink-0 place-items-center rounded-full ring-1 ring-[#f7a1a6]/40 transition ${
+                wished ? "bg-[#d9101f] text-white" : "bg-white text-[#d9101f] hover:bg-[#fde2e3]"
               }`}
             >
               <HeartIcon />
@@ -260,22 +260,22 @@ export default function ProductPage({ id }: { id: string }) {
               { Icon: LeafIcon, t: "Natural fibres", s: "cotton & merino" },
               { Icon: SparkleIcon, t: "Free wrap", s: `over ${formatPrice(settings.freeWrapOver)}` },
             ].map(({ Icon, t, s }) => (
-              <li key={t} className="rounded-2xl bg-white/70 p-4 ring-1 ring-[#e8b4ad]/25">
-                <Icon className="mx-auto text-[#b87168]" size={20} />
-                <p className="mt-2 text-[0.7rem] tracking-[0.18em] uppercase text-[#4a3f3a]">{t}</p>
-                <p className="text-[0.65rem] text-[#4a3f3a]/60 mt-0.5">{s}</p>
+              <li key={t} className="rounded-2xl bg-white/70 p-4 ring-1 ring-[#f7a1a6]/25">
+                <Icon className="mx-auto text-[#d9101f]" size={20} />
+                <p className="mt-2 text-[0.7rem] tracking-[0.18em] uppercase text-[#1a2560]">{t}</p>
+                <p className="text-[0.65rem] text-[#1a2560]/60 mt-0.5">{s}</p>
               </li>
             ))}
           </ul>
 
           {/* Maker note */}
-          <div className="mt-8 flex items-center gap-4 rounded-2xl bg-gradient-to-br from-[#f3d9d4]/40 to-[#d9d3e4]/40 p-5">
+          <div className="mt-8 flex items-center gap-4 rounded-2xl bg-gradient-to-br from-[#fde2e3]/40 to-[#e4d6f6]/40 p-5">
             <img src="/images/story.jpg" alt="" className="h-14 w-14 rounded-full object-cover ring-2 ring-white shadow" />
             <div className="flex-1">
-              <p className="font-script text-xl text-[#b87168] leading-none">
+              <p className="font-script text-xl text-[#d9101f] leading-none">
                 Stitched by Mama
               </p>
-              <p className="text-[0.7rem] text-[#4a3f3a]/70 mt-1">
+              <p className="text-[0.7rem] text-[#1a2560]/70 mt-1">
                 Each order arrives with a hand-signed note from your maker.
               </p>
             </div>
@@ -285,7 +285,7 @@ export default function ProductPage({ id }: { id: string }) {
 
       {/* Tabs */}
       <section className="mx-auto max-w-7xl px-6 pt-10">
-        <div className="border-y border-[#e8b4ad]/30">
+        <div className="border-y border-[#f7a1a6]/30">
           <div className="flex flex-wrap gap-x-8 gap-y-2 py-4">
             {[
               { k: "details", l: "Details" },
@@ -298,8 +298,8 @@ export default function ProductPage({ id }: { id: string }) {
                 onClick={() => setTab(t.k as typeof tab)}
                 className={`text-xs tracking-[0.22em] uppercase transition ${
                   tab === t.k
-                    ? "text-[#b87168] border-b-2 border-[#b87168] pb-2 -mb-4"
-                    : "text-[#4a3f3a]/60 hover:text-[#4a3f3a]"
+                    ? "text-[#d9101f] border-b-2 border-[#d9101f] pb-2 -mb-4"
+                    : "text-[#1a2560]/60 hover:text-[#1a2560]"
                 }`}
               >
                 {t.l}
@@ -309,7 +309,7 @@ export default function ProductPage({ id }: { id: string }) {
         </div>
 
         <div className="py-10 grid md:grid-cols-2 gap-10 items-start">
-          <div className="text-[#4a3f3a]/80 leading-relaxed">
+          <div className="text-[#1a2560]/80 leading-relaxed">
             {tab === "details" && (
               <ul className="space-y-3">
                 {(product.details ?? [
@@ -318,7 +318,7 @@ export default function ProductPage({ id }: { id: string }) {
                   "Wrapped in recycled tissue with a wax seal",
                 ]).map((d, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#d99a93] shrink-0" />
+                    <span className="mt-2 h-1.5 w-1.5 rounded-full bg-[#f27c84] shrink-0" />
                     <span>{d}</span>
                   </li>
                 ))}
@@ -326,9 +326,9 @@ export default function ProductPage({ id }: { id: string }) {
             )}
             {tab === "materials" && (
               <div className="space-y-3">
-                <p><span className="text-[#4a3f3a]/60 mr-2">Materials:</span>{product.materials ?? "100% natural cotton yarn"}</p>
-                <p><span className="text-[#4a3f3a]/60 mr-2">Dimensions:</span>{product.dimensions ?? "See product notes"}</p>
-                <p><span className="text-[#4a3f3a]/60 mr-2">Origin:</span>Hand-loomed in our cottage studio, England</p>
+                <p><span className="text-[#1a2560]/60 mr-2">Materials:</span>{product.materials ?? "100% natural cotton yarn"}</p>
+                <p><span className="text-[#1a2560]/60 mr-2">Dimensions:</span>{product.dimensions ?? "See product notes"}</p>
+                <p><span className="text-[#1a2560]/60 mr-2">Origin:</span>Hand-loomed in our cottage studio, England</p>
               </div>
             )}
             {tab === "care" && (
@@ -339,7 +339,7 @@ export default function ProductPage({ id }: { id: string }) {
                   "Store away from direct sunlight",
                 ]).map((c, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <LeafIcon className="text-[#8aa384] mt-0.5 shrink-0" size={16} />
+                    <LeafIcon className="text-[#48a878] mt-0.5 shrink-0" size={16} />
                     <span>{c}</span>
                   </li>
                 ))}
@@ -354,7 +354,7 @@ export default function ProductPage({ id }: { id: string }) {
           </div>
 
           {/* Second column: complementary content per tab */}
-          <div className="rounded-[28px] overflow-hidden ring-1 ring-[#e8b4ad]/25">
+          <div className="rounded-[28px] overflow-hidden ring-1 ring-[#f7a1a6]/25">
             <img
               src={gallery[1] ?? gallery[0]}
               alt=""
@@ -370,17 +370,17 @@ export default function ProductPage({ id }: { id: string }) {
           {reviewsForProduct(product.id).map((r, i) => (
             <figure
               key={i}
-              className="rounded-[28px] bg-white/70 p-6 ring-1 ring-[#e8b4ad]/25"
+              className="rounded-[28px] bg-white/70 p-6 ring-1 ring-[#f7a1a6]/25"
             >
-              <div className="flex items-center gap-1 text-[#d99a93]">
+              <div className="flex items-center gap-1 text-[#f27c84]">
                 {Array.from({ length: 5 }).map((_, j) => (
                   <StarIcon key={j} size={12} />
                 ))}
               </div>
-              <blockquote className="font-serif italic mt-3 text-[#4a3f3a]">
+              <blockquote className="font-serif italic mt-3 text-[#1a2560]">
                 "{r.quote}"
               </blockquote>
-              <figcaption className="mt-3 text-xs text-[#4a3f3a]/60">— {r.name}, {r.role}</figcaption>
+              <figcaption className="mt-3 text-xs text-[#1a2560]/60">— {r.name}, {r.role}</figcaption>
             </figure>
           ))}
         </div>
@@ -391,16 +391,16 @@ export default function ProductPage({ id }: { id: string }) {
         <section className="mx-auto max-w-7xl px-6 pt-20">
           <div className="flex items-end justify-between flex-wrap gap-4">
             <div>
-              <p className="text-[0.7rem] tracking-[0.32em] uppercase text-[#b87168]">
+              <p className="text-[0.7rem] tracking-[0.32em] uppercase text-[#d9101f]">
                 You may also love
               </p>
-              <h2 className="font-serif mt-3 text-3xl md:text-4xl text-[#4a3f3a]">
+              <h2 className="font-serif mt-3 text-3xl md:text-4xl text-[#1a2560]">
                 More from {product.category}
               </h2>
             </div>
             <button
               onClick={() => navigate({ name: "category", slug: product.categorySlug })}
-              className="text-xs tracking-[0.22em] uppercase text-[#b87168] hover:text-[#4a3f3a] transition"
+              className="text-xs tracking-[0.22em] uppercase text-[#d9101f] hover:text-[#1a2560] transition"
             >
               View all →
             </button>

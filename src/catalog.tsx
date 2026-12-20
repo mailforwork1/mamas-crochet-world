@@ -14,6 +14,7 @@ import {
   type CategoryMeta,
 } from "./data";
 import { useAuth } from "./auth";
+import { SUPABASE_URL, supabaseConfigured, sbHeaders, sbError, storagePublicUrl, STORAGE_BUCKET } from "./supabase";
 
 /* ------------------------------------------------------------------
    Live catalog: base data from data.ts + any edits saved by the admin.
@@ -21,24 +22,154 @@ import { useAuth } from "./auth";
    exported / imported as a single JSON file.
 ------------------------------------------------------------------- */
 
+/** Everything the owner can change from Admin → Settings (no code needed). */
+export type Settings = {
+  /* brand */
+  siteName: string;
+  logoUrl: string;
+  announcement: string;
+
+  /* contact — WhatsApp is where orders arrive */
+  whatsapp: string;
+  phone: string;
+  email: string;
+  address: string;
+  hours: string;
+
+  /* social (handle or full link; leave empty to hide) */
+  igHandle: string;
+  facebook: string;
+  pinterest: string;
+  tiktok: string;
+  youtube: string;
+
+  /* shipping */
+  freeWrapOver: number;
+  deliveryFee: number;
+
+  /* home page — hero banner */
+  heroEyebrow: string;
+  heroLine1: string;
+  heroScript: string;
+  heroLine2: string;
+  heroLine3: string;
+  heroText: string;
+  heroButton: string;
+  heroImage: string;
+  heroCardShow: boolean;
+  heroCardTitle: string;
+  heroCardPrice: string;
+  heroCardNote: string;
+  heroCardImage: string;
+  stat1Value: string;
+  stat1Label: string;
+  stat2Value: string;
+  stat2Label: string;
+  stat3Value: string;
+  stat3Label: string;
+
+  /* home page — value bar (one line = one item) */
+  valueBar: string;
+
+  /* home page — story */
+  storyEyebrow: string;
+  storyTitle: string;
+  storyP1: string;
+  storyP2: string;
+  storyFeatures: string; // one per line:  Title | Description
+  storyImage: string;
+  storyImage2: string;
+  founderName: string;
+  founderRole: string;
+
+  showTestimonials: boolean;
+
+  /* footer */
+  footerAbout: string;
+  copyright: string;
+};
+
 export type Catalog = {
   products: ProductDetail[];
   categories: CategoryMeta[];
   subImages: Record<string, string>;
-  settings: {
-    igHandle: string;
-    freeWrapOver: number;
-    announcement: string;
-  };
+  settings: Settings;
 };
 
-export const DEFAULT_SETTINGS: Catalog["settings"] = {
-  igHandle: "mamas_crochet_world",
-  freeWrapOver: 5000,
+export const DEFAULT_SETTINGS: Settings = {
+  siteName: "Mama's Crochet World",
+  logoUrl: "/logo.webp",
   announcement: "✿ Complimentary Wrapping on Orders Over Rs 5,000 · Nationwide Delivery ✿",
+
+  whatsapp: "0334-9501696",
+  phone: "0334-9501696",
+  email: "",
+  address: "",
+  hours: "",
+
+  igHandle: "mamas_crochet_world",
+  facebook: "",
+  pinterest: "",
+  tiktok: "",
+  youtube: "",
+
+  freeWrapOver: 5000,
+  deliveryFee: 250,
+
+  heroEyebrow: "Handmade with love",
+  heroLine1: "Beautifully",
+  heroScript: "Handcrafted",
+  heroLine2: "Creations,",
+  heroLine3: "Made with Love.",
+  heroText:
+    "From garden-fresh florals to lace-soft cardigans — every piece is hand-loomed with natural fibres and a slow, careful heart.",
+  heroButton: "Shop the Collection",
+  heroImage: "/images/hero.jpg",
+  heroCardShow: true,
+  heroCardTitle: "Lillian Lace Cardigan",
+  heroCardPrice: "Rs 5,500",
+  heroCardNote: "312 reviews",
+  heroCardImage: "/images/cardigan.jpg",
+  stat1Value: "2,400+",
+  stat1Label: "Happy homes",
+  stat2Value: "100%",
+  stat2Label: "Hand-loomed",
+  stat3Value: "14 yrs",
+  stat3Label: "Of slow craft",
+
+  valueBar: [
+    "Hand-loomed in small batches",
+    "Natural cotton & merino",
+    "Free wrapping over Rs 5,000",
+    "Sustainably stitched",
+    "From our cottage to yours",
+  ].join("\n"),
+
+  storyEyebrow: "Our Handmade Story",
+  storyTitle: "Slow craft, gentle days, tiny stitches.",
+  storyP1:
+    "Mama's Crochet World began at a sunlit kitchen table — a single ball of cotton, a worn wooden hook, and a daughter who wanted to wear the meadow. Fourteen years later we are still that same cottage studio, only with a few more friends, an overgrown garden, and a great deal more yarn.",
+  storyP2:
+    "Every piece you'll find here is hand-loomed in small batches, dyed with botanical love, and finished with a little wax-sealed note from the maker who made it.",
+  storyFeatures: [
+    "Made one stitch at a time | Never machine-knit, never rushed.",
+    "Naturally dyed fibres | Soft cottons, merinos & linens.",
+    "Signed by the maker | Each piece carries her initials.",
+    "Carbon-neutral shipping | Wrapped in recyclable tissue.",
+  ].join("\n"),
+  storyImage: "/images/story.jpg",
+  storyImage2: "/images/flowers.jpg",
+  founderName: "Mama",
+  founderRole: "Founder & Head Maker",
+
+  showTestimonials: true,
+
+  footerAbout:
+    "A small studio of slow craft. Every stitch is hand-loomed in our cottage with natural fibres and a great deal of love.",
+  copyright: "Stitched with love.",
 };
 
-const STORAGE_KEY = "mcw_catalog_v1";
+const STORAGE_KEY = "mcw_catalog_v2"; // bumped so old cached catalogs (old images) are ignored
 
 /** Downscale an image and return a data URL (local-dev fallback). */
 function fileToDataUrl(file: File): Promise<string> {
@@ -60,6 +191,50 @@ function fileToDataUrl(file: File): Promise<string> {
     };
     reader.readAsDataURL(file);
   });
+}
+
+/** Shrink big photos before upload. PNG/WebP stay transparent (needed for logos). */
+async function prepareImage(file: File): Promise<{ blob: Blob; ext: string }> {
+  const type = file.type || "image/jpeg";
+  const keepAsIs = type === "image/svg+xml" || type === "image/gif";
+  const extOf = (t: string) => (t === "image/png" ? "png" : t === "image/webp" ? "webp" : t === "image/svg+xml" ? "svg" : t === "image/gif" ? "gif" : "jpg");
+  if (keepAsIs) return { blob: file, ext: extOf(type) };
+  try {
+    const url = URL.createObjectURL(file);
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const i = new Image();
+      i.onload = () => resolve(i);
+      i.onerror = reject;
+      i.src = url;
+    });
+    URL.revokeObjectURL(url);
+    const max = 1600;
+    const scale = Math.min(1, max / Math.max(img.width, img.height));
+    if (scale === 1 && file.size < 900_000) return { blob: file, ext: extOf(type) };
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    c.getContext("2d")!.drawImage(img, 0, 0, c.width, c.height);
+    const outType = type === "image/png" || type === "image/webp" ? "image/webp" : "image/jpeg";
+    const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, outType, 0.86));
+    if (blob) return { blob, ext: extOf(blob.type || outType) };
+  } catch {
+    /* fall through to the original file */
+  }
+  return { blob: file, ext: extOf(type) };
+}
+
+/** Upload one image to the Supabase "media" bucket and return its public URL. */
+async function uploadToSupabase(file: File, token: string): Promise<string> {
+  const { blob, ext } = await prepareImage(file);
+  const path = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/${path}`, {
+    method: "POST",
+    headers: sbHeaders(token, { "content-type": blob.type || "application/octet-stream", "cache-control": "31536000" }),
+    body: blob,
+  });
+  if (!res.ok) throw new Error(await sbError(res, "Upload failed. Did you run the SQL setup (storage bucket)?"));
+  return storagePublicUrl(path);
 }
 
 function baseCatalog(): Catalog {
@@ -92,7 +267,7 @@ type CatalogCtx = {
   catalog: Catalog;
   products: ProductDetail[];
   categories: CategoryMeta[];
-  settings: Catalog["settings"];
+  settings: Settings;
 
   getProduct: (id: string) => ProductDetail | undefined;
   productsByCategory: (slug: string) => ProductDetail[];
@@ -108,12 +283,12 @@ type CatalogCtx = {
   saveCategory: (c: CategoryMeta) => void;
   deleteCategory: (slug: string) => void;
   setSubImage: (name: string, image: string) => void;
-  updateSettings: (s: Partial<Catalog["settings"]>) => void;
+  updateSettings: (s: Partial<Settings>) => void;
   resetAll: () => void;
   importCatalog: (c: Catalog) => void;
   isDirty: boolean;
 
-  /* server sync (Netlify) */
+  /* server sync (Supabase) */
   loading: boolean;
   publishing: boolean;
   lastPublished: string | null;
@@ -126,7 +301,7 @@ type CatalogCtx = {
 const Ctx = createContext<CatalogCtx | null>(null);
 
 export function CatalogProvider({ children }: { children: ReactNode }) {
-  const { getToken, hasIdentity } = useAuth();
+  const { getToken } = useAuth();
   const [catalog, setCatalog] = useState<Catalog>(() => loadCatalog());
   const [isDirty, setDirty] = useState(
     () => typeof localStorage !== "undefined" && !!localStorage.getItem(STORAGE_KEY)
@@ -141,10 +316,15 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/catalog", { headers: { accept: "application/json" } });
-        if (res.status === 204) return; // nothing published yet -> use bundled data
+        if (!supabaseConfigured) return; // no backend yet -> bundled data is fine
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/catalog?id=eq.current&select=data,updated_at`,
+          { headers: sbHeaders(null, { accept: "application/json" }) }
+        );
         if (!res.ok) return;
-        const remote = (await res.json()) as Partial<Catalog> & { updatedAt?: string };
+        const rows = (await res.json()) as { data?: Partial<Catalog>; updated_at?: string }[];
+        if (!rows.length || !rows[0].data) return; // nothing published yet -> use bundled data
+        const remote = { ...rows[0].data, updatedAt: rows[0].updated_at } as Partial<Catalog> & { updatedAt?: string };
         if (cancelled || !remote?.products?.length) return;
         const b = baseCatalog();
         setCatalog({
@@ -166,6 +346,11 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     })();
     return () => { cancelled = true; };
   }, []);
+
+  useEffect(() => {
+    const name = catalog.settings.siteName?.trim();
+    if (name) document.title = `${name} — Beautifully Handcrafted Creations, Made with Love`;
+  }, [catalog.settings.siteName]);
 
   useEffect(() => {
     try {
@@ -254,21 +439,29 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
         setPublishing(true);
         setPublishError(null);
         try {
-          const token = await getToken();
-          const res = await fetch("/api/catalog", {
-            method: "PUT",
-            headers: {
-              "content-type": "application/json",
-              ...(token ? { authorization: `Bearer ${token}` } : {}),
-            },
-            body: JSON.stringify(catalog),
-          });
-          if (!res.ok) {
-            const e = await res.json().catch(() => ({}));
-            setPublishError(e.error ?? `Could not publish (${res.status}).`);
+          if (!supabaseConfigured) {
+            setPublishError("Supabase is not connected yet — add the keys in your hosting settings (see SETUP.md).");
             return false;
           }
-          const out = await res.json();
+          const token = await getToken();
+          if (!token) {
+            setPublishError("Your session has expired — please sign in again.");
+            return false;
+          }
+          const updatedAt = new Date().toISOString();
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/catalog?on_conflict=id`, {
+            method: "POST",
+            headers: sbHeaders(token, {
+              "content-type": "application/json",
+              prefer: "resolution=merge-duplicates,return=minimal",
+            }),
+            body: JSON.stringify({ id: "current", data: catalog, updated_at: updatedAt }),
+          });
+          if (!res.ok) {
+            setPublishError(await sbError(res, `Could not publish (${res.status}).`));
+            return false;
+          }
+          const out = { updatedAt };
           setLastPublished(out.updatedAt ?? new Date().toISOString());
           setDirty(false);
           return true;
@@ -283,43 +476,17 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       uploadImages: async (files: File[]) => {
         if (files.length === 0) return [];
         const token = await getToken();
-        // No server (local dev): fall back to inline data URLs.
-        if (!hasIdentity || !token) {
+        // No Supabase yet (local preview): fall back to inline data URLs.
+        if (!supabaseConfigured || !token) {
           return await Promise.all(files.map((f) => fileToDataUrl(f)));
         }
-
-        const fd = new FormData();
-        files.forEach((f) => fd.append("file", f));
-        const res = await fetch("/api/upload", {
-          method: "POST",
-          headers: { authorization: `Bearer ${token}` },
-          body: fd,
-        });
-        if (!res.ok) {
-          const e = await res.json().catch(() => ({}));
-          throw new Error(e.error ?? "Upload failed.");
-        }
-        const out = await res.json();
-        return (out.urls ?? [out.url]) as string[];
+        return await Promise.all(files.map((f) => uploadToSupabase(f, token)));
       },
 
       uploadImage: async (file: File) => {
         const token = await getToken();
-        if (!hasIdentity || !token) return await fileToDataUrl(file);
-
-        const fd = new FormData();
-        fd.append("file", file);
-        const res = await fetch("/api/upload", {
-          method: "POST",
-          headers: { authorization: `Bearer ${token}` },
-          body: fd,
-        });
-        if (!res.ok) {
-          const e = await res.json().catch(() => ({}));
-          throw new Error(e.error ?? "Upload failed.");
-        }
-        const out = await res.json();
-        return (out.url ?? out.urls?.[0]) as string;
+        if (!supabaseConfigured || !token) return await fileToDataUrl(file);
+        return await uploadToSupabase(file, token);
       },
 
       loading,
@@ -338,7 +505,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
       },
       isDirty,
     };
-  }, [catalog, isDirty, loading, publishing, lastPublished, publishError, getToken, hasIdentity]);
+  }, [catalog, isDirty, loading, publishing, lastPublished, publishError, getToken]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

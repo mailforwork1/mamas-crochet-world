@@ -32,7 +32,7 @@ export default function ProductCard({ product }: { product: Product }) {
         tabIndex={0}
         onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && go()}
         aria-label={`View ${product.name}`}
-        className="relative cursor-pointer overflow-hidden rounded-[28px] bg-[#f6ede0]/40 ring-1 ring-[#e8b4ad]/20 focus:outline-none focus:ring-2 focus:ring-[#d99a93]"
+        className="relative cursor-pointer overflow-hidden rounded-[28px] bg-[#fdeee6]/40 ring-1 ring-[#f7a1a6]/20 focus:outline-none focus:ring-2 focus:ring-[#f27c84]"
       >
         <div className="aspect-[4/5] overflow-hidden">
           <img
@@ -44,7 +44,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
 
         {product.badge && (
-          <span className="absolute top-4 left-4 rounded-full bg-[#fdfaf4]/90 px-3 py-1 text-[0.65rem] font-medium tracking-[0.18em] uppercase text-[#b87168] backdrop-blur-sm">
+          <span className="absolute top-4 left-4 rounded-full bg-[#fffaf6]/90 px-3 py-1 text-[0.65rem] font-medium tracking-[0.18em] uppercase text-[#d9101f] backdrop-blur-sm">
             {product.badge}
           </span>
         )}
@@ -55,7 +55,7 @@ export default function ProductCard({ product }: { product: Product }) {
           aria-pressed={wished}
           onClick={stop(() => toggleWish(product.id))}
           className={`absolute top-4 right-4 inline-flex h-9 w-9 items-center justify-center rounded-full backdrop-blur-sm transition hover:scale-110 ${
-            wished ? "bg-[#b87168] text-white" : "bg-[#fdfaf4]/90 text-[#b87168] hover:bg-white"
+            wished ? "bg-[#d9101f] text-white" : "bg-[#fffaf6]/90 text-[#d9101f] hover:bg-white"
           }`}
         >
           <HeartIcon size={16} />
@@ -65,7 +65,7 @@ export default function ProductCard({ product }: { product: Product }) {
           <button
             type="button"
             onClick={stop(go)}
-            className="pointer-events-auto w-full rounded-full bg-[#4a3f3a] py-2.5 text-xs font-medium tracking-[0.22em] uppercase text-[#fdfaf4] hover:bg-[#b87168]"
+            className="pointer-events-auto w-full rounded-full bg-[#1a2560] py-2.5 text-xs font-medium tracking-[0.22em] uppercase text-[#fffaf6] hover:bg-[#d9101f]"
           >
             View Product
           </button>
@@ -73,18 +73,18 @@ export default function ProductCard({ product }: { product: Product }) {
       </div>
 
       <div className="px-1 pt-4 cursor-pointer" onClick={go}>
-        <div className="flex items-center gap-1 text-[#d99a93]">
+        <div className="flex items-center gap-1 text-[#f27c84]">
           {Array.from({ length: 5 }).map((_, i) => (
             <StarIcon key={i} className={i < (product.rating ?? 5) ? "" : "opacity-25"} />
           ))}
-          <span className="ml-1 text-[0.7rem] text-[#4a3f3a]/55">
+          <span className="ml-1 text-[0.7rem] text-[#1a2560]/55">
             ({product.reviews ?? 24})
           </span>
         </div>
-        <h3 className="font-serif mt-1.5 text-lg leading-snug text-[#4a3f3a] hover:text-[#b87168] transition">
+        <h3 className="font-serif mt-1.5 text-lg leading-snug text-[#1a2560] hover:text-[#d9101f] transition">
           {product.name}
         </h3>
-        <p className="mt-0.5 text-sm text-[#b87168]">{formatPrice(product.price)}</p>
+        <p className="mt-0.5 text-sm text-[#d9101f]">{formatPrice(product.price)}</p>
       </div>
     </article>
   );

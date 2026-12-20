@@ -38,6 +38,60 @@ const IMG = {
   helloFrame: "https://images.pexels.com/photos/1214205/pexels-photo-1214205.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
 };
 
+/* ---------- REAL PRODUCT PHOTOS (Mama's own) ----------
+   /images/p/*.jpg  — cropped 4:5 and optimised */
+const PH = {
+  cakeBox: "/images/p/cake-box.jpg",
+  cakeBoxStory: "/images/p/cake-box-story.jpg",
+  cakeBoxStory2: "/images/p/cake-box-story2.jpg",
+  cushionSingle: "/images/p/cushion-single.jpg",
+  cushionSet: "/images/p/cushion-set.jpg",
+  wallClock: "/images/p/wall-clock.jpg",
+  bouquetsMany: "/images/p/bouquets-many.jpg",
+  bouquetsOrange: "/images/p/bouquets-orange.jpg",
+  bouquetsPastel: "/images/p/bouquets-pastel.jpg",
+  fruitBasket: "/images/p/fruit-basket.jpg",
+  basketFruitAlt: "/images/p/basket-fruit-alt.jpg",
+  basketVeg: "/images/p/basket-veg.jpg",
+  ramazanBox: "/images/p/ramazan-box.jpg",
+  burger: "/images/p/burger.jpg",
+  coasters: "/images/p/coasters.jpg",
+  tigerBox: "/images/p/tiger-box.jpg",
+  hkDress: "/images/p/hk-dress.jpg",
+  hkSet: "/images/p/hk-set.jpg",
+  hkShoes: "/images/p/hk-shoes.jpg",
+  hkBag: "/images/p/hk-bag.jpg",
+  hkHeadband: "/images/p/hk-headband.jpg",
+  hairClips: "/images/p/hair-clips.jpg",
+  brooch: "/images/p/brooch.jpg",
+  bunnyBag: "/images/p/bunny-bag.jpg",
+  badminton: "/images/p/badminton.jpg",
+  badmintonStory: "/images/p/badminton-story.jpg",
+  baseball: "/images/p/baseball.jpg",
+  frameBaby: "/images/p/frame-baby.jpg",
+  frameDog: "/images/p/frame-dog.jpg",
+  roundKc1: "/images/p/round-kc-1.jpg",
+  roundKc2: "/images/p/round-kc-2.jpg",
+  roundKc3: "/images/p/round-kc-3.jpg",
+  miniCakes: "/images/p/mini-cakes.jpg",
+  miniCakes2: "/images/p/mini-cakes-2.jpg",
+  cardsBday: "/images/p/cards-bday.jpg",
+  cardsBday2: "/images/p/cards-bday-2.jpg",
+  cardsSet: "/images/p/cards-set.jpg",
+  cardsMany: "/images/p/cards-many.jpg",
+  cardsMany2: "/images/p/cards-many-2.jpg",
+  chicks: "/images/p/chicks.jpg",
+  gradChicks: "/images/p/grad-chicks.jpg",
+  penguins: "/images/p/penguins.jpg",
+  starCharm: "/images/p/star-charm.jpg",
+  macaronSkewer: "/images/p/macaron-skewer.jpg",
+  bdayCakesStory: "/images/p/bday-cakes-story.jpg",
+  bdayCardsStory: "/images/p/bday-cards-story.jpg",
+  cardsStory1: "/images/p/cards-story-1.jpg",
+  cardsStory2: "/images/p/cards-story-2.jpg",
+  weddingStory: "/images/p/wedding-story.jpg",
+};
+
 export type ProductDetail = Product & {
   category: string;         // Top-level (e.g. "Keychains & Charms")
   categorySlug: string;     // e.g. "keychains"
@@ -108,6 +162,7 @@ const pouches: ProductDetail[] = [
   p("po-mock", "Mockup Everyday Pouch", 1000, IMG.bottles, "Pouches & Mini Organizers", "pouches", "Functional, Tech & Everyday"),
   p("po-general", "Petit Pouch (Standard)", 900, IMG.clips, "Pouches & Mini Organizers", "pouches", "Functional, Tech & Everyday"),
   p("po-key", "Pouch Keychain Duo", 600, IMG.clips, "Pouches & Mini Organizers", "pouches", "Functional, Tech & Everyday"),
+  p("po-bunny", "Bunny Sling Pouch", 1500, PH.bunnyBag, "Pouches & Mini Organizers", "pouches", "Animal & Character Pouches", { badge: "New", gallery: [PH.bunnyBag] }),
 ];
 
 /* ==================================================================
@@ -170,32 +225,34 @@ const keychains: ProductDetail[] = [
   p("kc-orange", "Orange Slice Charm", 300, IMG.strawberry, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
   p("kc-oreo", "Oreo Biscuit Charm", 350, IMG.bear, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
   p("kc-icecream", "Ice Cream Cone Charm", 400, IMG.cake, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
-  p("kc-cupcake", "Cupcake Charm", 400, IMG.cake, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
+  p("kc-cupcake", "Mini Cake Charm", 400, PH.miniCakes, "Keychains & Charms", "keychains", "Food, Plants & Novelty", { gallery: [PH.miniCakes, PH.miniCakes2, PH.bdayCakesStory] }),
   p("kc-donut", "Sprinkle Donut Charm", 400, IMG.cake, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
   p("kc-cola", "Coca-Cola Charm", 400, IMG.strawberry, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
   p("kc-bagpack", "Mini Backpack Charm", 500, IMG.handbag, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
   p("kc-carkey", "Car Key Cover Charm", 500, IMG.handbag, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
-  p("kc-star", "Little Star Charm", 300, IMG.sunflower, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
-  p("kc-badminton", "Badminton Racket Charm", 400, IMG.bluePattern, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
+  p("kc-star", "Little Star Charm", 300, PH.starCharm, "Keychains & Charms", "keychains", "Food, Plants & Novelty", { gallery: [PH.starCharm] }),
+  p("kc-badminton", "Badminton Racket Charm", 400, PH.badminton, "Keychains & Charms", "keychains", "Food, Plants & Novelty", { gallery: [PH.badminton, PH.badmintonStory] }),
   p("kc-cactus", "Cactus Charm", 350, IMG.tealBlanket, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
   p("kc-mushroom", "Mushroom Charm", 350, IMG.strawberry, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
   p("kc-beermug", "Beer Mug Charm", 400, IMG.yellowCrochet, "Keychains & Charms", "keychains", "Food, Plants & Novelty"),
+  p("kc-frame", "Photo Frame Keychain", 700, PH.frameBaby, "Keychains & Charms", "keychains", "Food, Plants & Novelty", { badge: "New", gallery: [PH.frameBaby, PH.frameDog, PH.roundKc1, PH.roundKc2] }),
+  p("kc-baseball", "Baseball Charm", 400, PH.baseball, "Keychains & Charms", "keychains", "Food, Plants & Novelty", { gallery: [PH.baseball] }),
 ];
 
 /* ==================================================================
    3 · HOME DECOR & ACCENTS
    ================================================================== */
 const homeDecor: ProductDetail[] = [
-  p("hd-clock", "Rosalie Floral-Frame Wall Clock", 3100, IMG.clock, "Home Decor & Accents", "home-decor", "Wall Decor & Timepieces", { badge: "Bestseller" }),
-  p("hd-clock-frame", "Cottage Clock Frame", 2300, IMG.clock, "Home Decor & Accents", "home-decor", "Wall Decor & Timepieces"),
-  p("hd-vase", "Drawing Room Rose Vase", 1900, IMG.roses, "Home Decor & Accents", "home-decor", "Floral Arrangements & Plants", { badge: "New" }),
-  p("hd-vase2", "Bud Vase Bouquet", 1700, IMG.roses, "Home Decor & Accents", "home-decor", "Floral Arrangements & Plants"),
-  p("hd-bouquet", "Garden Bouquet", 2550, IMG.driedBouquet, "Home Decor & Accents", "home-decor", "Floral Arrangements & Plants"),
+  p("hd-clock", "Rosalie Floral-Frame Wall Clock", 3100, PH.wallClock, "Home Decor & Accents", "home-decor", "Wall Decor & Timepieces", { badge: "Bestseller", gallery: [PH.wallClock] }),
+  p("hd-clock-frame", "Cottage Clock Frame", 2300, PH.wallClock, "Home Decor & Accents", "home-decor", "Wall Decor & Timepieces", { gallery: [PH.wallClock] }),
+  p("hd-vase", "Sunny Mini Bouquet Trio", 1900, PH.bouquetsOrange, "Home Decor & Accents", "home-decor", "Floral Arrangements & Plants", { badge: "New", gallery: [PH.bouquetsOrange, PH.bouquetsMany] }),
+  p("hd-vase2", "Pastel Mini Bouquet Trio", 1700, PH.bouquetsPastel, "Home Decor & Accents", "home-decor", "Floral Arrangements & Plants", { gallery: [PH.bouquetsPastel, PH.bouquetsMany] }),
+  p("hd-bouquet", "Mini Bouquet Collection", 2550, PH.bouquetsMany, "Home Decor & Accents", "home-decor", "Floral Arrangements & Plants", { gallery: [PH.bouquetsMany, PH.bouquetsOrange] }),
   p("hd-flower", "Single Stem Flower", 900, IMG.yellowBouquet, "Home Decor & Accents", "home-decor", "Floral Arrangements & Plants"),
   p("hd-roses", "Heirloom Rose Trio", 2150, IMG.roses, "Home Decor & Accents", "home-decor", "Floral Arrangements & Plants"),
   p("hd-cactus", "Potted Cactus Charm", 1300, IMG.tealBlanket, "Home Decor & Accents", "home-decor", "Floral Arrangements & Plants"),
-  p("hd-cushion", "Meadow Crochet Cushion", 2700, IMG.cushions, "Home Decor & Accents", "home-decor", "Cushions & Soft Furnishings", { badge: "New" }),
-  p("hd-pillows", "Cottage Pillow Set", 3500, IMG.cozyCorner, "Home Decor & Accents", "home-decor", "Cushions & Soft Furnishings" ),
+  p("hd-cushion", "Meadow Crochet Cushion", 2700, PH.cushionSingle, "Home Decor & Accents", "home-decor", "Cushions & Soft Furnishings", { badge: "New", gallery: [PH.cushionSingle, PH.cushionSet] }),
+  p("hd-pillows", "Cottage Pillow Set", 3500, PH.cushionSet, "Home Decor & Accents", "home-decor", "Cushions & Soft Furnishings" , { gallery: [PH.cushionSet, PH.cushionSingle] }),
   p("hd-sunflower", "Sunfield Sunflower Art", 2550, IMG.sunflower, "Home Decor & Accents", "home-decor", "Wall Decor & Timepieces"),
 ];
 
@@ -203,18 +260,18 @@ const homeDecor: ProductDetail[] = [
    4 · KITCHEN, DINING & STORAGE
    ================================================================== */
 const kitchen: ProductDetail[] = [
-  p("kd-tigerbox", "Tiger Storage Box", 1350, IMG.cake, "Kitchen, Dining & Storage", "kitchen", "Storage & Utility Boxes"),
+  p("kd-tigerbox", "Tiger Storage Box", 1350, PH.tigerBox, "Kitchen, Dining & Storage", "kitchen", "Storage & Utility Boxes", { gallery: [PH.tigerBox] }),
   p("kd-rabbitbox", "Rabbit Storage Box", 1350, IMG.pinkTeddy, "Kitchen, Dining & Storage", "kitchen", "Storage & Utility Boxes"),
-  p("kd-burger", "Burger Novelty Box", 1250, IMG.cake, "Kitchen, Dining & Storage", "kitchen", "Storage & Utility Boxes"),
+  p("kd-burger", "Burger Novelty Box", 1250, PH.burger, "Kitchen, Dining & Storage", "kitchen", "Storage & Utility Boxes", { gallery: [PH.burger] }),
   p("kd-panda", "Panda Storage Box", 1350, IMG.bear, "Kitchen, Dining & Storage", "kitchen", "Storage & Utility Boxes"),
-  p("kd-cake", "Cottage Cake Keepsake Box", 1250, IMG.cake, "Kitchen, Dining & Storage", "kitchen", "Storage & Utility Boxes", { badge: "Bestseller" }),
+  p("kd-cake", "Cottage Cake Keepsake Box", 1250, PH.cakeBox, "Kitchen, Dining & Storage", "kitchen", "Storage & Utility Boxes", { badge: "Bestseller", gallery: [PH.cakeBox, PH.cakeBoxStory, PH.cakeBoxStory2] }),
   p("kd-basket", "Cottage Basket", 1350, IMG.strawberry, "Kitchen, Dining & Storage", "kitchen", "Baskets"),
-  p("kd-fruitbasket", "Fruit Display Basket", 1650, IMG.strawberry, "Kitchen, Dining & Storage", "kitchen", "Baskets"),
-  p("kd-ramazan", "Ramazan Gift Basket", 2500, IMG.strawberry, "Kitchen, Dining & Storage", "kitchen", "Baskets", { badge: "Seasonal" }),
-  p("kd-crochet-fruit", "Crochet Fruit Basket", 2000, IMG.strawberry, "Kitchen, Dining & Storage", "kitchen", "Baskets"),
-  p("kd-crochet-veg", "Crochet Vegetable Basket", 2000, IMG.strawberry, "Kitchen, Dining & Storage", "kitchen", "Baskets"),
+  p("kd-fruitbasket", "Fruit Display Basket", 1650, PH.fruitBasket, "Kitchen, Dining & Storage", "kitchen", "Baskets", { gallery: [PH.fruitBasket, PH.basketFruitAlt] }),
+  p("kd-ramazan", "Ramazan Gift Basket", 2500, PH.ramazanBox, "Kitchen, Dining & Storage", "kitchen", "Baskets", { badge: "Seasonal", gallery: [PH.ramazanBox] }),
+  p("kd-crochet-fruit", "Crochet Fruit Basket", 2000, PH.basketFruitAlt, "Kitchen, Dining & Storage", "kitchen", "Baskets", { gallery: [PH.basketFruitAlt, PH.fruitBasket] }),
+  p("kd-crochet-veg", "Crochet Vegetable Basket", 2000, PH.basketVeg, "Kitchen, Dining & Storage", "kitchen", "Baskets", { gallery: [PH.basketVeg] }),
   p("kd-cupset", "Cosy Cup Set (4)", 1400, IMG.bottles, "Kitchen, Dining & Storage", "kitchen", "Tableware & Drinkware"),
-  p("kd-coasterset", "Floral Coaster Set", 1000, IMG.bottles, "Kitchen, Dining & Storage", "kitchen", "Tableware & Drinkware", { badge: "New" }),
+  p("kd-coasterset", "Fruit & Smiley Coaster Set", 1000, PH.coasters, "Kitchen, Dining & Storage", "kitchen", "Tableware & Drinkware", { badge: "New", gallery: [PH.coasters] }),
   p("kd-coaster", "Single Crochet Coaster", 500, IMG.bottles, "Kitchen, Dining & Storage", "kitchen", "Tableware & Drinkware"),
   p("kd-mug", "Beer Mug Cosy", 850, IMG.yellowCrochet, "Kitchen, Dining & Storage", "kitchen", "Tableware & Drinkware"),
 ];
@@ -223,10 +280,10 @@ const kitchen: ProductDetail[] = [
    5 · APPAREL & CLOTHING
    ================================================================== */
 const apparel: ProductDetail[] = [
-  p("ap-bolero", "Meadow Bolero", 4050, IMG.cardigan, "Apparel & Clothing", "apparel", "Outerwear & Tops", { sizes: ["XS","S","M","L","XL"], colors: [{name:"Cream",hex:"#faf5ee"},{name:"Blush",hex:"#f3d9d4"},{name:"Sage",hex:"#c5d3bf"}] }),
+  p("ap-bolero", "Meadow Bolero", 4050, IMG.cardigan, "Apparel & Clothing", "apparel", "Outerwear & Tops", { sizes: ["XS","S","M","L","XL"], colors: [{name:"Cream",hex:"#fff4ee"},{name:"Blush",hex:"#fde2e3"},{name:"Sage",hex:"#cdeedd"}] }),
   p("ap-jacket", "Cottage Crochet Jacket", 5500, IMG.cardigan, "Apparel & Clothing", "apparel", "Outerwear & Tops", { sizes: ["XS","S","M","L","XL"] }),
   p("ap-sweater", "Lace Panel Sweater", 4750, IMG.hero, "Apparel & Clothing", "apparel", "Outerwear & Tops", { badge: "Signature", sizes: ["XS","S","M","L","XL"] }),
-  p("ap-babygirl", "Baby Girl Garden Dress", 2400, IMG.pinkTeddy, "Apparel & Clothing", "apparel", "Baby Wear & Outfits", { sizes: ["0–3m","3–6m","6–12m","12–18m"] }),
+  p("ap-babygirl", "Hello Kitty Baby Dress Set", 2400, PH.hkDress, "Apparel & Clothing", "apparel", "Baby Wear & Outfits", { sizes: ["0–3m","3–6m","6–12m","12–18m"], gallery: [PH.hkDress, PH.hkSet] }),
   p("ap-babyboy", "Baby Boy Cotton Set", 2200, IMG.bear, "Apparel & Clothing", "apparel", "Baby Wear & Outfits", { sizes: ["0–3m","3–6m","6–12m","12–18m"] }),
   p("ap-romper", "Baby Romper Onesie", 2550, IMG.purpleBear, "Apparel & Clothing", "apparel", "Baby Wear & Outfits", { badge: "New" }),
   p("ap-frock", "Little Girl Crochet Frock", 2850, IMG.pinkTeddy, "Apparel & Clothing", "apparel", "Baby Wear & Outfits", { sizes: ["1y","2y","3y","4y"] }),
@@ -238,7 +295,7 @@ const apparel: ProductDetail[] = [
 const footwear: ProductDetail[] = [
   p("ft-tiger", "Tiger Baby Shoes", 800, IMG.strawberry, "Footwear", "footwear", "Character & Themed Shoes", { sizes: ["0–6m","6–12m","1–2y"] }),
   p("ft-rabbit", "Rabbit Baby Shoes", 800, IMG.pinkTeddy, "Footwear", "footwear", "Character & Themed Shoes"),
-  p("ft-hk", "Hello Kitty Baby Shoes", 900, IMG.pinkTeddy, "Footwear", "footwear", "Character & Themed Shoes", { badge: "Bestseller" }),
+  p("ft-hk", "Hello Kitty Baby Shoes", 900, PH.hkShoes, "Footwear", "footwear", "Character & Themed Shoes", { badge: "Bestseller", gallery: [PH.hkShoes, PH.hkSet] }),
   p("ft-simple", "Simple Everyday Booties", 700, IMG.bottles, "Footwear", "footwear", "Casual & Fashion Footwear"),
   p("ft-fancy", "Fancy Lace Slippers", 1350, IMG.cardigan, "Footwear", "footwear", "Casual & Fashion Footwear"),
   p("ft-sandal-summer", "Summer Sandals", 1150, IMG.clips, "Footwear", "footwear", "Casual & Fashion Footwear", { badge: "New" }),
@@ -255,19 +312,21 @@ const fashion: ProductDetail[] = [
   p("fa-gloves", "Lace Fingerless Gloves", 1000, IMG.hands, "Fashion Accessories & Bags", "fashion", "Headwear & Handwear"),
   p("fa-earrings", "Blossom Earring Set", 700, IMG.roses, "Fashion Accessories & Bags", "fashion", "Jewelry & Hair Accessories"),
   p("fa-bracelet", "Woven Cotton Bracelet", 600, IMG.clips, "Fashion Accessories & Bags", "fashion", "Jewelry & Hair Accessories"),
-  p("fa-hairpins", "Garden Hair Pin Set", 750, IMG.clips, "Fashion Accessories & Bags", "fashion", "Jewelry & Hair Accessories", { badge: "Bestseller" }),
+  p("fa-hairpins", "Cherry & Bow Hair Clip Set", 750, PH.hairClips, "Fashion Accessories & Bags", "fashion", "Jewelry & Hair Accessories", { badge: "Bestseller", gallery: [PH.hairClips] }),
   p("fa-crown", "Wildflower Crown", 1300, IMG.roses, "Fashion Accessories & Bags", "fashion", "Jewelry & Hair Accessories"),
-  p("fa-handbag", "Meadow Handbag", 2500, IMG.handbag, "Fashion Accessories & Bags", "fashion", "Bags & Pouches"),
+  p("fa-handbag", "Hello Kitty Sling Bag", 2500, PH.hkBag, "Fashion Accessories & Bags", "fashion", "Bags & Pouches", { gallery: [PH.hkBag] }),
   p("fa-pouch", "Everyday Pouch", 800, IMG.bottles, "Fashion Accessories & Bags", "fashion", "Bags & Pouches"),
   p("fa-earbud", "Earbuds Cosy", 600, IMG.cake, "Fashion Accessories & Bags", "fashion", "Bags & Pouches"),
+  p("fa-hkband", "Hello Kitty Headband", 900, PH.hkHeadband, "Fashion Accessories & Bags", "fashion", "Headwear & Handwear", { badge: "New", gallery: [PH.hkHeadband, PH.hkSet] }),
+  p("fa-brooch", "Floral Pearl Brooch Pin", 900, PH.brooch, "Fashion Accessories & Bags", "fashion", "Jewelry & Hair Accessories", { gallery: [PH.brooch] }),
 ];
 
 /* ==================================================================
    8 · TOYS, AMIGURUMI & PLAYTHINGS
    ================================================================== */
 const toys: ProductDetail[] = [
-  p("ty-grad", "Graduation Doll Keepsake", 2500, IMG.bear, "Toys, Amigurumi & Playthings", "toys", "Dolls & Plushies", { badge: "New" }),
-  p("ty-chicks", "Baby Chicks Plush Trio", 1600, IMG.yellowCrochet, "Toys, Amigurumi & Playthings", "toys", "Dolls & Plushies"),
+  p("ty-grad", "Graduation Chicks Keepsake", 2500, PH.gradChicks, "Toys, Amigurumi & Playthings", "toys", "Dolls & Plushies", { badge: "New", gallery: [PH.gradChicks, PH.chicks] }),
+  p("ty-chicks", "Baby Chicks Plush Trio", 1600, PH.chicks, "Toys, Amigurumi & Playthings", "toys", "Dolls & Plushies", { gallery: [PH.chicks, PH.gradChicks] }),
   p("ty-sonic", "Sonic Plush Doll", 1450, IMG.bluePattern, "Toys, Amigurumi & Playthings", "toys", "Dolls & Plushies"),
   p("ty-hk", "Hello Kitty Plush Doll", 1450, IMG.pinkTeddy, "Toys, Amigurumi & Playthings", "toys", "Dolls & Plushies", { badge: "Bestseller" }),
   p("ty-pooh", "Pooh Plush Doll", 1600, IMG.bear, "Toys, Amigurumi & Playthings", "toys", "Dolls & Plushies"),
@@ -278,6 +337,7 @@ const toys: ProductDetail[] = [
   p("ty-mochi", "Mochi Cat Plush", 1050, IMG.pinkTeddy, "Toys, Amigurumi & Playthings", "toys", "Dolls & Plushies"),
   p("ty-duck", "Rubber Duck Plush", 950, IMG.yellowCrochet, "Toys, Amigurumi & Playthings", "toys", "Sports & Soft Play"),
   p("ty-ball", "Soft Play Ball", 800, IMG.colorBlanket, "Toys, Amigurumi & Playthings", "toys", "Sports & Soft Play"),
+  p("ty-penguins", "Penguin Plush Trio", 1500, PH.penguins, "Toys, Amigurumi & Playthings", "toys", "Dolls & Plushies", { badge: "New", gallery: [PH.penguins] }),
 ];
 
 /* ==================================================================
@@ -286,12 +346,13 @@ const toys: ProductDetail[] = [
 const stationery: ProductDetail[] = [
   p("st-bookmark", "Floral Bookmark", 300, IMG.roses, "Stationery & Cards", "stationery", "Reading & Book Accessories", { badge: "New" }),
   p("st-cover", "Crochet Book Cover", 900, IMG.cardigan, "Stationery & Cards", "stationery", "Reading & Book Accessories"),
-  p("st-friend", "Friendship Greeting Card", 250, IMG.helloFrame, "Stationery & Cards", "stationery", "Handmade Greeting Cards"),
+  p("st-friend", "Friendship Greeting Card", 250, PH.cardsMany, "Stationery & Cards", "stationery", "Handmade Greeting Cards", { gallery: [PH.cardsMany, PH.cardsSet] }),
   p("st-sorry", "Sorry Greeting Card", 250, IMG.paperCraft, "Stationery & Cards", "stationery", "Handmade Greeting Cards"),
-  p("st-wedding", "Wedding Greeting Card", 350, IMG.letters, "Stationery & Cards", "stationery", "Handmade Greeting Cards", { badge: "Bestseller" }),
-  p("st-love", "Love Greeting Card", 250, IMG.valentine, "Stationery & Cards", "stationery", "Handmade Greeting Cards"),
+  p("st-wedding", "Wedding Greeting Card", 350, PH.weddingStory, "Stationery & Cards", "stationery", "Handmade Greeting Cards", { badge: "Bestseller", gallery: [PH.weddingStory, PH.cardsMany] }),
+  p("st-love", "Love Greeting Card", 250, PH.cardsStory1, "Stationery & Cards", "stationery", "Handmade Greeting Cards", { gallery: [PH.cardsStory1, PH.cardsMany] }),
   p("st-lucky", "Lucky Leaf Card", 250, IMG.sunflower, "Stationery & Cards", "stationery", "Handmade Greeting Cards"),
-  p("st-envelope", "Envelope Card Set", 300, IMG.letters, "Stationery & Cards", "stationery", "Handmade Greeting Cards"),
+  p("st-envelope", "Envelope Card Set", 300, PH.cardsSet, "Stationery & Cards", "stationery", "Handmade Greeting Cards", { gallery: [PH.cardsSet, PH.cardsMany] }),
+  p("st-bday", "Birthday Cake Card", 300, PH.cardsBday, "Stationery & Cards", "stationery", "Handmade Greeting Cards", { badge: "New", gallery: [PH.cardsBday, PH.cardsBday2, PH.bdayCardsStory, PH.bdayCakesStory] }),
 ];
 
 /* ---------- EXPORTS ---------- */
