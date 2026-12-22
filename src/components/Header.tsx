@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Logo from "./Logo";
 import { BagIcon, HeartIcon, SearchIcon } from "./Icons";
-import { useRouter } from "../router";
+import { useRouter, Link } from "../router";
 import { useStore } from "../store";
 import { useCatalog } from "../catalog";
 
@@ -11,11 +11,6 @@ export default function Header() {
   const { route, navigate } = useRouter();
   const { cartCount, wishCount, setCartOpen, setWishOpen, setSearchOpen } = useStore();
   const { categories, settings } = useCatalog();
-
-  const goHome = (e: React.MouseEvent) => {
-    e.preventDefault();
-    navigate({ name: "home" });
-  };
 
   const scrollTo = (href: string) => {
     if (route.name !== "home") {
@@ -37,17 +32,16 @@ export default function Header() {
       </div>
 
       <div className="mx-auto max-w-7xl px-6 py-1.5 flex items-center justify-between gap-6">
-        <a href="#/" onClick={goHome} className="shrink-0">
+        <Link to={{ name: "home" }} aria-label={`${settings.siteName} home`} className="shrink-0">
           <Logo size={80} />
-        </a>
+        </Link>
 
         <nav className="hidden lg:flex items-center gap-7">
-          <button
-            onClick={() => navigate({ name: "home" })}
+          <Link to={{ name: "home" }}
             className="text-sm text-[#1a2560]/80 hover:text-[#d9101f] transition"
           >
             Home
-          </button>
+          </Link>
 
           {/* Shop mega-menu */}
           <div
@@ -55,25 +49,21 @@ export default function Header() {
             onMouseEnter={() => setMenuOpen(true)}
             onMouseLeave={() => setMenuOpen(false)}
           >
-            <button
-              onClick={() => navigate({ name: "shop" })}
+            <Link to={{ name: "shop" }}
               className="text-sm text-[#1a2560]/80 hover:text-[#d9101f] transition flex items-center gap-1"
             >
               Shop
               <svg width="10" height="10" viewBox="0 0 24 24" fill="none">
                 <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
-            </button>
+            </Link>
             {menuOpen && (
               <div className="absolute left-1/2 -translate-x-1/2 top-full pt-4 w-[720px] max-w-[90vw] z-50">
                 <div className="rounded-3xl bg-[#fffaf6] shadow-2xl ring-1 ring-[#f7a1a6]/30 p-6 grid grid-cols-3 gap-x-6 gap-y-3">
                   {categories.map((c) => (
-                    <button
+                    <Link to={{ name: "category", slug: c.slug }}
                       key={c.slug}
-                      onClick={() => {
-                        navigate({ name: "category", slug: c.slug });
-                        setMenuOpen(false);
-                      }}
+                      onClick={() => { setMenuOpen(false); }}
                       className="group flex items-center gap-3 rounded-xl p-2 hover:bg-[#fde2e3]/30 text-left"
                     >
                       <img src={c.image} alt="" className="h-11 w-11 rounded-lg object-cover shrink-0" />
@@ -83,25 +73,23 @@ export default function Header() {
                         </p>
                         <p className="text-[0.65rem] text-[#1a2560]/60 truncate">{c.tagline}</p>
                       </div>
-                    </button>
+                    </Link>
                   ))}
                 </div>
               </div>
             )}
           </div>
 
-          <button
-            onClick={() => navigate({ name: "category", slug: "keychains" })}
+          <Link to={{ name: "category", slug: "keychains" }}
             className="text-sm text-[#1a2560]/80 hover:text-[#d9101f] transition"
           >
             Keychains
-          </button>
-          <button
-            onClick={() => navigate({ name: "category", slug: "apparel" })}
+          </Link>
+          <Link to={{ name: "category", slug: "apparel" }}
             className="text-sm text-[#1a2560]/80 hover:text-[#d9101f] transition"
           >
             Clothing
-          </button>
+          </Link>
           <button
             onClick={() => scrollTo("#story")}
             className="text-sm text-[#1a2560]/80 hover:text-[#d9101f] transition"
@@ -145,27 +133,27 @@ export default function Header() {
       {open && (
         <nav className="lg:hidden border-t border-[#fde2e3]/40 bg-[#fffaf6] max-h-[70vh] overflow-y-auto">
           <div className="mx-auto max-w-7xl px-6 py-4 grid gap-2">
-            <button
-              onClick={() => { navigate({ name: "home" }); setOpen(false); }}
+            <Link to={{ name: "home" }}
+              onClick={() => { setOpen(false); }}
               className="text-left text-sm text-[#1a2560]/80 py-2"
             >
               Home
-            </button>
-            <button
-              onClick={() => { navigate({ name: "shop" }); setOpen(false); }}
+            </Link>
+            <Link to={{ name: "shop" }}
+              onClick={() => { setOpen(false); }}
               className="text-left text-sm font-serif text-[#d9101f] py-2 border-t border-[#fde2e3]/40"
             >
               Shop the full collection →
-            </button>
+            </Link>
             <p className="text-[0.65rem] tracking-[0.2em] uppercase text-[#1a2560]/50 mt-2 pt-2 border-t border-[#fde2e3]/40">Categories</p>
             {categories.map((c) => (
-              <button
+              <Link to={{ name: "category", slug: c.slug }}
                 key={c.slug}
-                onClick={() => { navigate({ name: "category", slug: c.slug }); setOpen(false); }}
+                onClick={() => { setOpen(false); }}
                 className="text-left text-sm text-[#1a2560]/80 hover:text-[#d9101f] py-1.5"
               >
                 {c.short}
-              </button>
+              </Link>
             ))}
             <button
               onClick={() => scrollTo("#story")}

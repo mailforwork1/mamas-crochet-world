@@ -1,6 +1,24 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type AnchorHTMLAttributes,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
-type Route =
+/* ------------------------------------------------------------------
+   Real URLs (so Google can index every product and category):
+     /                  home
+     /shop              all categories
+     /category/<slug>   a category
+     /product/<id>      a product
+     /admin             owner login & dashboard
+   Old "#/product/..." links still work and are turned into real URLs.
+------------------------------------------------------------------- */
+
+export type Route =
   | { name: "home" }
   | { name: "product"; id: string }
   | { name: "category"; slug: string }
@@ -14,63 +32,100 @@ type RouterCtx = {
 
 const RouterContext = createContext<RouterCtx | null>(null);
 
+export function pathFor(r: Route): string {
+  switch (r.name) {
+    case "home":
+      return "/";
+    case "shop":
+      return "/shop";
+    case "admin":
+      return "/admin";
+    case "product":
+      return `/product/${r.id}`;
+    case "category":
+      return `/category/${r.slug}`;
+  }
+}
+
 /** Supabase puts its email-link tokens in the hash — leave those alone. */
 function isIdentityHash(h: string) {
   return /(invite_token|recovery_token|confirmation_token|email_change_token|access_token|error_description)=/.test(h);
 }
 
-function parseHash(): Route {
-  const raw = window.location.hash;
-  // While an email-link token is being handled, stay on the admin
-  // screen instead of falling back to the home page.
-  if (isIdentityHash(raw)) return { name: "admin" };
-  const h = raw.replace(/^#\/?/, "");
-  if (h.startsWith("product/")) return { name: "product", id: h.slice("product/".length) };
-  if (h.startsWith("category/")) return { name: "category", slug: h.slice("category/".length) };
-  if (h === "shop") return { name: "shop" };
-  if (h === "admin") return { name: "admin" };
+function parseLocation(): Route {
+  const { pathname, hash } = window.location;
+  // an invite / password-reset link: show the admin screen so it can finish
+  if (isIdentityHash(hash)) return { name: "admin" };
+
+  let path = pathname.replace(/\/+$/, "") || "/";
+  // old style  /#/product/xyz  ->  /product/xyz
+  if (path === "/" && /^#\/./.test(hash)) path = hash.slice(1).replace(/\/+$/, "");
+
+  if (path.startsWith("/product/")) return { name: "product", id: decodeURIComponent(path.slice("/product/".length)) };
+  if (path.startsWith("/category/")) return { name: "category", slug: decodeURIComponent(path.slice("/category/".length)) };
+  if (path === "/shop") return { name: "shop" };
+  if (path === "/admin") return { name: "admin" };
   return { name: "home" };
 }
 
 export function RouterProvider({ children }: { children: ReactNode }) {
   const [route, setRoute] = useState<Route>(() =>
-    typeof window !== "undefined" ? parseHash() : { name: "home" }
+    typeof window !== "undefined" ? parseLocation() : { name: "home" }
   );
 
   useEffect(() => {
-    const onHash = () => setRoute(parseHash());
-    window.addEventListener("hashchange", onHash);
-    window.addEventListener("popstate", onHash);
-    // Safety net: the Identity widget rewrites the URL with replaceState,
-    // which fires no event. Poll briefly so we never get stuck.
-    const iv = window.setInterval(onHash, 400);
+    // tidy up an old "#/…" address bar
+    const r = parseLocation();
+    if (!isIdentityHash(window.location.hash) && /^#\/./.test(window.location.hash)) {
+      window.history.replaceState(null, "", pathFor(r));
+    }
+    const sync = () => setRoute(parseLocation());
+    window.addEventListener("popstate", sync);
+    window.addEventListener("hashchange", sync);
     return () => {
-      window.removeEventListener("hashchange", onHash);
-      window.removeEventListener("popstate", onHash);
-      window.clearInterval(iv);
+      window.removeEventListener("popstate", sync);
+      window.removeEventListener("hashchange", sync);
     };
   }, []);
 
   const navigate = (r: Route) => {
-    const hash =
-      r.name === "home" ? "#/"
-      : r.name === "shop" ? "#/shop"
-      : r.name === "admin" ? "#/admin"
-      : r.name === "product" ? `#/product/${r.id}`
-      : `#/category/${r.slug}`;
-    window.location.hash = hash;
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const path = pathFor(r);
+    if (window.location.pathname !== path || window.location.hash) {
+      window.history.pushState(null, "", path);
+    }
+    setRoute(r);
+    window.scrollTo({ top: 0, behavior: "auto" });
   };
 
-  return (
-    <RouterContext.Provider value={{ route, navigate }}>
-      {children}
-    </RouterContext.Provider>
-  );
+  return <RouterContext.Provider value={{ route, navigate }}>{children}</RouterContext.Provider>;
 }
 
 export function useRouter() {
   const ctx = useContext(RouterContext);
   if (!ctx) throw new Error("useRouter must be used within RouterProvider");
   return ctx;
+}
+
+/** A real <a href> (crawlable, right-click → open in new tab) that navigates without reloading. */
+export function Link({
+  to,
+  onClick,
+  children,
+  ...rest
+}: { to: Route; children?: ReactNode } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href">) {
+  const { navigate } = useRouter();
+  return (
+    <a
+      href={pathFor(to)}
+      onClick={(e: MouseEvent<HTMLAnchorElement>) => {
+        onClick?.(e);
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        navigate(to);
+      }}
+      {...rest}
+    >
+      {children}
+    </a>
+  );
 }

@@ -10,6 +10,7 @@ import {
   allProducts as baseProducts,
   categories as baseCategories,
   subImages as baseSubImages,
+  CATALOG_VERSION,
   type ProductDetail,
   type CategoryMeta,
 } from "./data";
@@ -29,6 +30,9 @@ export type SocialLink = { id: string; label: string; url: string; icon: string 
 export type Settings = {
   /* brand */
   siteName: string;
+  /** search-engine title & description of the home page */
+  seoTitle: string;
+  seoDescription: string;
   logoUrl: string;
   announcement: string;
 
@@ -103,6 +107,9 @@ export type Catalog = {
 
 export const DEFAULT_SETTINGS: Settings = {
   siteName: "Mama's Crochet World",
+  seoTitle: "Handmade Crochet Shop in Pakistan",
+  seoDescription:
+    "Mama's Crochet World — handmade crochet keychains, baby dresses, bags, pouches, home decor and gifts in Pakistan. Made to order with love. Order easily on WhatsApp.",
   logoUrl: "/logo.webp",
   announcement: "✿ Complimentary Wrapping on Orders Over Rs 5,000 · Nationwide Delivery ✿",
 
@@ -128,54 +135,54 @@ export const DEFAULT_SETTINGS: Settings = {
   heroLine2: "Creations,",
   heroLine3: "Made with Love.",
   heroText:
-    "From garden-fresh florals to lace-soft cardigans — every piece is hand-loomed with natural fibres and a slow, careful heart.",
+    "Handmade crochet keychains, baby wear, bags, home decor and gifts — every piece is stitched by hand, made to order and delivered all over Pakistan. Order easily on WhatsApp.",
   heroButton: "Shop the Collection",
   heroImage: "/images/hero.webp",
-  heroCardShow: true,
-  heroCardTitle: "Lillian Lace Cardigan",
-  heroCardPrice: "Rs 5,500",
-  heroCardNote: "312 reviews",
-  heroCardImage: "/images/cardigan.webp",
-  stat1Value: "2,400+",
-  stat1Label: "Happy homes",
+  heroCardShow: false,
+  heroCardTitle: "Rose Crochet Purse",
+  heroCardPrice: "",
+  heroCardNote: "",
+  heroCardImage: "/images/p/rose-purse.webp",
+  stat1Value: "190+",
+  stat1Label: "Handmade designs",
   stat2Value: "100%",
-  stat2Label: "Hand-loomed",
-  stat3Value: "14 yrs",
-  stat3Label: "Of slow craft",
+  stat2Label: "Hand-crocheted",
+  stat3Value: "All Pakistan",
+  stat3Label: "Delivery",
 
   valueBar: [
-    "Hand-loomed in small batches",
-    "Natural cotton & merino",
-    "Free wrapping over Rs 5,000",
-    "Sustainably stitched",
-    "From our cottage to yours",
+    "Hand-crocheted, made to order",
+    "Custom colours on request",
+    "Order easily on WhatsApp",
+    "Delivery all over Pakistan",
+    "Perfect handmade gifts",
   ].join("\n"),
 
   storyEyebrow: "Our Handmade Story",
   storyTitle: "Slow craft, gentle days, tiny stitches.",
   storyP1:
-    "Mama's Crochet World began at a sunlit kitchen table — a single ball of cotton, a worn wooden hook, and a daughter who wanted to wear the meadow. Fourteen years later we are still that same cottage studio, only with a few more friends, an overgrown garden, and a great deal more yarn.",
+    "Mama's Crochet World began with a ball of yarn, a crochet hook and a love for making things by hand. What started as a hobby is now a little handmade studio where every keychain, bag, baby dress and gift is stitched with care.",
   storyP2:
-    "Every piece you'll find here is hand-loomed in small batches, dyed with botanical love, and finished with a little wax-sealed note from the maker who made it.",
+    "Everything is made in small batches and to order, so you can ask for your own colours and sizes. Send us a message on WhatsApp and we'll make it just for you.",
   storyFeatures: [
-    "Made one stitch at a time | Never machine-knit, never rushed.",
-    "Naturally dyed fibres | Soft cottons, merinos & linens.",
-    "Signed by the maker | Each piece carries her initials.",
-    "Carbon-neutral shipping | Wrapped in recyclable tissue.",
+    "Made one stitch at a time | Every piece is crocheted by hand.",
+    "Made to order | Choose your colours and sizes.",
+    "Gift-ready | Perfect for birthdays, Eid and baby showers.",
+    "Delivery across Pakistan | Order easily on WhatsApp.",
   ].join("\n"),
   storyImage: "/images/story.webp",
   storyImage2: "/images/flowers.webp",
   founderName: "Mama",
   founderRole: "Founder & Head Maker",
 
-  showTestimonials: true,
+  showTestimonials: false,
 
   footerAbout:
-    "A small studio of slow craft. Every stitch is hand-loomed in our cottage with natural fibres and a great deal of love.",
+    "Handmade crochet keychains, baby wear, bags, home decor and gifts — made to order with love and delivered all over Pakistan.",
   copyright: "Stitched with love.",
 };
 
-const STORAGE_KEY = "mcw_catalog_v3"; // bumped so old cached catalogs (old image paths) are ignored
+const STORAGE_KEY = "mcw_catalog_v4"; // bumped so old cached catalogs (old image paths) are ignored
 
 /** Downscale an image and return a data URL (local-dev fallback). */
 function fileToDataUrl(file: File, max = 1000): Promise<string> {
@@ -300,6 +307,19 @@ async function uploadShareImage(src: string, token: string): Promise<boolean> {
   }
 }
 
+/** Older published copies point at .jpg pictures / removed demo pictures: map them to today's files. */
+function fixLegacySettings(st: Partial<Settings>): Partial<Settings> {
+  const out: Record<string, unknown> = { ...st };
+  for (const [k, v] of Object.entries(out)) {
+    if (typeof v === "string" && v.startsWith("/images/")) out[k] = v.replace(/\.jpg$/i, ".webp");
+  }
+  if (typeof out.heroCardImage === "string" && /cardigan/.test(out.heroCardImage)) {
+    out.heroCardShow = false;
+    out.heroCardImage = DEFAULT_SETTINGS.heroCardImage;
+  }
+  return out as Partial<Settings>;
+}
+
 function baseCatalog(): Catalog {
   return {
     products: JSON.parse(JSON.stringify(baseProducts)),
@@ -377,9 +397,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   // returning visitors already have the shop settings cached; first-timers wait a moment
   // so we don't download the default banner/logo and then replace it right away.
-  const [settingsReady, setSettingsReady] = useState(
-    () => !supabaseConfigured || (typeof localStorage !== "undefined" && !!localStorage.getItem(STORAGE_KEY))
-  );
+  const [settingsReady, setSettingsReady] = useState(true);
   const [publishing, setPublishing] = useState(false);
   const [lastPublished, setLastPublished] = useState<string | null>(null);
   const [publishError, setPublishError] = useState<string | null>(null);
@@ -390,24 +408,34 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     (async () => {
       try {
         if (!supabaseConfigured) return; // no backend yet -> bundled data is fine
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/catalog?id=eq.current&select=data,updated_at`,
-          { headers: sbHeaders(null, { accept: "application/json" }) }
-        );
+        const ctrl = new AbortController();
+        const timer = window.setTimeout(() => ctrl.abort(), 7000); // never wait forever
+        let res: Response;
+        try {
+          res = await fetch(`${SUPABASE_URL}/rest/v1/catalog?id=eq.current&select=data,updated_at`, {
+            headers: sbHeaders(null, { accept: "application/json" }),
+            signal: ctrl.signal,
+          });
+        } finally {
+          window.clearTimeout(timer);
+        }
         if (!res.ok) return;
         const rows = (await res.json()) as { data?: Partial<Catalog>; updated_at?: string }[];
         if (!rows.length || !rows[0].data) return; // nothing published yet -> use bundled data
         const remote = { ...rows[0].data, updatedAt: rows[0].updated_at } as Partial<Catalog> & { updatedAt?: string };
         if (cancelled || !remote?.products?.length) return;
         const b = baseCatalog();
+        // A copy published from an older version of the website: keep the owner's SETTINGS
+        // (logo, numbers, links…) but use the current built-in products and photos.
+        const current = (remote as { version?: number }).version === CATALOG_VERSION;
         setCatalog({
-          products: remote.products,
-          categories: remote.categories?.length ? remote.categories : b.categories,
-          subImages: remote.subImages ?? b.subImages,
-          settings: { ...b.settings, ...(remote.settings ?? {}) },
+          products: current ? remote.products : b.products,
+          categories: current && remote.categories?.length ? remote.categories : b.categories,
+          subImages: current ? remote.subImages ?? b.subImages : b.subImages,
+          settings: { ...b.settings, ...fixLegacySettings(remote.settings ?? {}) },
         });
         setLastPublished(remote.updatedAt ?? null);
-        setDirty(false);
+        setDirty(!current); // tell the admin there is something to publish
         try {
           localStorage.removeItem(STORAGE_KEY);
         } catch { /* ignore */ }
@@ -422,11 +450,6 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
     })();
     return () => { cancelled = true; };
   }, []);
-
-  useEffect(() => {
-    const name = catalog.settings.siteName?.trim();
-    if (name) document.title = `${name} — Beautifully Handcrafted Creations, Made with Love`;
-  }, [catalog.settings.siteName]);
 
   useEffect(() => {
     try {
@@ -531,7 +554,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
               "content-type": "application/json",
               prefer: "resolution=merge-duplicates,return=minimal",
             }),
-            body: JSON.stringify({ id: "current", data: catalog, updated_at: updatedAt }),
+            body: JSON.stringify({ id: "current", data: { ...catalog, version: CATALOG_VERSION }, updated_at: updatedAt }),
           });
           if (!res.ok) {
             setPublishError(await sbError(res, `Could not publish (${res.status}).`));

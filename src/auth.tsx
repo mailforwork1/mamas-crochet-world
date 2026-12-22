@@ -135,12 +135,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const found = grabEmailLinkToken();
     if (found) {
       setPending(found);
-      window.history.replaceState(null, "", window.location.pathname + "#/admin");
-      try {
-        window.dispatchEvent(new HashChangeEvent("hashchange"));
-      } catch {
-        window.dispatchEvent(new Event("hashchange"));
-      }
+      window.history.replaceState(null, "", "/admin");
+      window.dispatchEvent(new PopStateEvent("popstate"));
     }
   }, []);
 

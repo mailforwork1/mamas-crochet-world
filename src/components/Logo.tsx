@@ -12,12 +12,11 @@ type LogoProps = {
 
 /** The logo comes from Admin → Settings → Logo, so the owner can swap it any time. */
 export default function Logo({ size = 72, lazy = false }: LogoProps) {
-  const { settings, settingsReady } = useCatalog();
+  const { settings } = useCatalog();
   const custom = settings.logoUrl && settings.logoUrl !== "/logo.webp";
   // the built-in logo has a lighter 200px copy for small spots like the header
   const src = custom ? settings.logoUrl : size <= 100 ? "/logo-sm.webp" : "/logo.webp";
 
-  if (!settingsReady) return <div style={{ height: size, width: size }} className="shrink-0" aria-hidden />;
   return (
     <img
       src={src}

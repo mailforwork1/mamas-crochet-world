@@ -26,6 +26,9 @@ code ko dobara kholne ki zarurat nahi.
 
 (`service_role` key kabhi website mein ya GitHub par na rakhein.)
 
+**Teesri cheez (SEO ke liye zaroori):** `VITE_SITE_URL` = aap ki website ka asli address, jaise `https://www.mamascrochetworld.pk`
+(bina last `/` ke). Isse Google ke liye sitemap aur canonical links banti hain. Custom domain lagayen to yahan wahi likhein.
+
 ## 4. GitHub par push
 ```bash
 git init
@@ -40,18 +43,18 @@ git push -u origin main
 ## 5A. Vercel par deploy
 1. https://vercel.com → **Add New → Project** → apni GitHub repo import karein.
 2. Framework: **Vite** (khud detect ho jata hai). Build: `npm run build`, Output: `dist`.
-3. **Environment Variables** mein ye 2 add karein: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`.
+3. **Environment Variables** mein ye 3 add karein: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SITE_URL`.
 4. **Deploy**.
 
 ## 5B. Netlify par deploy
 1. https://app.netlify.com → **Add new site → Import from Git** → repo select karein.
 2. Build command `npm run build`, Publish directory `dist` (netlify.toml mein pehle se hai).
-3. **Site configuration → Environment variables** mein wohi 2 keys add karein → **Deploy**.
+3. **Site configuration → Environment variables** mein wohi 3 values add karein → **Deploy**.
 
 > Keys add karne ya badalne ke baad site ko **redeploy** karna zaruri hai.
 
 ## 6. Pehli dafa admin use karna
-1. Website kholen → footer ke neeche ka chhota **·** dabayen (ya link ke aakhir mein `/#/admin` likhein).
+1. Website kholen → footer ke neeche ka chhota **·** dabayen (ya link ke aakhir mein `/admin` likhein).
 2. Apni email + password se sign in karein.
 3. **Settings** tab: logo, banner, WhatsApp number, phone, email, address, social links, text sab bharein.
 4. Upar **● Publish changes** dabayen — pehli dafa ye poora catalog Supabase mein save kar deta hai.
@@ -95,3 +98,12 @@ npm run dev
 - **Sign in ho jata hai magar "No admin access"** → email `admins` table (SQL) mein nahi hai.
 - **Image upload fail** → `schema.sql` poori run nahi hui (storage bucket `media` nahi bana).
 - **Publish par error** → dobara sign in karein; ya SQL dobara run karein.
+
+
+## SEO — Google par upar aane ke liye (SEO.md bhi dekhein)
+- Website ab har product aur category ka **apna asli link** banati hai (jaise `/product/panda-pouch`, `/category/keychains`),
+  har page ka apna title, description, WhatsApp/Facebook preview, Google rich-result data (price, availability) aur `sitemap.xml`.
+- Deploy ke baad **Google Search Console** (search.google.com/search-console) mein apni website add karein aur
+  **Sitemaps → `sitemap.xml`** submit karein. Ye sab se zaroori qadam hai.
+- Admin mein naye products add karne ke baad Vercel/Netlify mein **Redeploy** karein, taake un ke SEO pages aur sitemap ban jayen
+  (Redeploy ke waqt website aap ka *Publish* kiya hua catalog khud parh leti hai).

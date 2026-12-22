@@ -4,11 +4,12 @@ import Footer from "./components/Footer";
 import ProductPage from "./components/ProductPage";
 import CategoryPage from "./components/CategoryPage";
 import { HookIcon, LeafIcon, SparkleIcon, StarIcon } from "./components/Icons";
-import { useRouter } from "./router";
+import { useRouter, Link } from "./router";
 import Panels from "./components/Panels";
 import { useCatalog } from "./catalog";
 import { formatPrice } from "./utils/cn";
 import { testimonials } from "./data";
+import { useSeo, organizationLd } from "./seo";
 
 // the admin panel is only downloaded when the owner opens /#/admin
 const AdminPage = lazy(() => import("./components/AdminPage"));
@@ -21,6 +22,7 @@ export default function App() {
       <Header />
       {route.name === "admin" ? (
         <Suspense fallback={<div className="min-h-[60vh] grid place-items-center text-sm text-[#1a2560]/50">Loading…</div>}>
+          <AdminMeta />
           <AdminPage />
         </Suspense>
       ) : route.name === "product" ? (
@@ -31,12 +33,14 @@ export default function App() {
         <CategoryPage />
       ) : (
         <>
+          <HomeMeta />
           <Hero />
           <Marquee />
           <Categories />
           <NewArrivals />
           <HandmadeStory />
           <Testimonials />
+          <HomeSeoText />
         </>
       )}
       <Footer />
@@ -45,9 +49,82 @@ export default function App() {
   );
 }
 
+/* ---------- SEO ---------- */
+function AdminMeta() {
+  useSeo({ title: "Admin", description: "Shop admin", path: "/admin", noindex: true });
+  return null;
+}
+
+function HomeMeta() {
+  const { settings } = useCatalog();
+  useSeo({
+    title: `${settings.seoTitle} | ${settings.siteName}`,
+    description: settings.seoDescription,
+    path: "/",
+    image: settings.heroImage,
+    jsonLd: [
+      organizationLd(settings),
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        name: settings.siteName,
+        url: typeof window !== "undefined" ? window.location.origin + "/" : "",
+      },
+    ],
+  });
+  return null;
+}
+
+const FAQ: { q: string; a: string }[] = [
+  { q: "How do I place an order?", a: "Open any product and tap “Order on WhatsApp”. Your order message opens in WhatsApp — just press Send and we will confirm the details with you." },
+  { q: "Can I choose my own colours and size?", a: "Yes. Everything is crocheted by hand and made to order, so tell us the colours and size you would like and we will make it for you." },
+  { q: "Do you deliver all over Pakistan?", a: "Yes, we deliver across Pakistan with cash on delivery. Delivery time depends on the item and your city — we confirm it on WhatsApp." },
+  { q: "Do you take custom crochet orders?", a: "Absolutely. Send us a photo or an idea on WhatsApp — keychains, baby sets, bags, gifts and more can be made to order." },
+];
+
+function HomeSeoText() {
+  const { categories, settings } = useCatalog();
+  return (
+    <section className="mx-auto max-w-5xl px-6 pb-24 pt-6">
+      <div className="rounded-[32px] bg-white/60 p-8 md:p-12 ring-1 ring-[#f7a1a6]/25">
+        <h2 className="font-serif text-3xl md:text-4xl text-[#1a2560]">
+          Handmade crochet in Pakistan, <em className="font-script not-italic text-[#d9101f]">made with love</em>
+        </h2>
+        <p className="mt-5 text-[#1a2560]/75 leading-relaxed">
+          {settings.siteName} is a handmade crochet shop in Pakistan. We crochet keychains and bag charms, cute pouches, baby dresses and baby boy sets,
+          baby shoes, sweaters, crochet bags and purses, earrings, hair pins, coasters, baskets, gift boxes, home decor and greeting cards —
+          every piece stitched by hand and made to order in your favourite colours. They make perfect gifts for birthdays, Eid, weddings and baby showers.
+        </p>
+        <p className="mt-4 text-[#1a2560]/75 leading-relaxed">
+          Browse by category:{" "}
+          {categories.map((c, i) => (
+            <span key={c.slug}>
+              <Link to={{ name: "category", slug: c.slug }} className="text-[#d9101f] underline underline-offset-4 hover:text-[#1a2560]">{c.short}</Link>
+              {i < categories.length - 1 ? ", " : "."}
+            </span>
+          ))}
+        </p>
+
+        <h3 className="font-serif text-2xl text-[#1a2560] mt-10">Frequently asked questions</h3>
+        <div className="mt-4 divide-y divide-[#f7a1a6]/30 rounded-2xl bg-[#fffaf6]/70 ring-1 ring-[#f7a1a6]/25">
+          {FAQ.map((f) => (
+            <details key={f.q} className="group px-5 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between font-serif text-lg text-[#1a2560]">
+                {f.q}
+                <span className="text-[#d9101f] text-xl transition group-open:rotate-45">+</span>
+              </summary>
+              <p className="pt-3 text-sm leading-relaxed text-[#1a2560]/75">{f.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- HERO ---------- */
 function Hero() {
-  const { settings, settingsReady } = useCatalog();
+  const { settings } = useCatalog();
   return (
     <section className="relative overflow-hidden">
       {/* Decorative botanical blobs */}
@@ -103,19 +180,15 @@ function Hero() {
           <div className="relative">
             <div className="absolute -inset-4 rounded-[44px] bg-gradient-to-br from-[#fde2e3] via-[#fffaf6] to-[#cdeedd]/60 blur-xl opacity-70" />
             <div className="relative overflow-hidden rounded-[40px] ring-1 ring-white/60 shadow-[0_40px_120px_-40px_rgba(217,16,31,0.45)]">
-              {settingsReady ? (
-                <img
-                  src={settings.heroImage}
-                  alt="Handmade crochet banner"
-                  width={864}
-                  height={1296}
-                  fetchPriority="high"
-                  decoding="async"
-                  className="h-[520px] md:h-[640px] w-full object-cover"
-                />
-              ) : (
-                <div className="h-[520px] md:h-[640px] w-full bg-[#fde2e3]/50" />
-              )}
+              <img
+                src={settings.heroImage}
+                alt="Handmade crochet by Mama's Crochet World"
+                width={864}
+                height={1296}
+                fetchPriority="high"
+                decoding="async"
+                className="h-[520px] md:h-[640px] w-full object-cover"
+              />
               <div className="absolute inset-0 bg-gradient-to-t from-[#1a2560]/30 via-transparent to-transparent" />
 
               {/* Floating product card (can be switched off in Admin → Settings) */}
@@ -207,9 +280,8 @@ function Categories() {
           const size = sizes[i] ?? "normal";
           const count = productsByCategory(c.slug).length;
           return (
-            <button
+            <Link to={{ name: "category", slug: c.slug }}
               key={c.slug}
-              onClick={() => navigate({ name: "category", slug: c.slug })}
               className={`group relative overflow-hidden rounded-3xl text-left shadow-sm hover:shadow-xl transition-all duration-500 ${
                 size === "wide" ? "aspect-[16/9] md:col-span-2" : "aspect-[4/3]"
               }`}
@@ -237,18 +309,17 @@ function Categories() {
                   </svg>
                 </span>
               </div>
-            </button>
+            </Link>
           );
         })}
       </div>
 
       <div className="mt-10 text-center">
-        <button
-          onClick={() => navigate({ name: "shop" })}
+        <Link to={{ name: "shop" }}
           className="rounded-full bg-[#1a2560] px-8 py-3 text-xs font-medium tracking-[0.22em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
         >
           Shop the full collection →
-        </button>
+        </Link>
       </div>
     </section>
   );
@@ -295,20 +366,18 @@ function NewArrivals() {
           subtitle="Tiny new wonders just stitched and wrapped in tissue."
           align="left"
         />
-        <button
-          onClick={() => navigate({ name: "shop" })}
+        <Link to={{ name: "shop" }}
           className="text-xs tracking-[0.22em] uppercase text-[#d9101f] hover:text-[#1a2560] transition"
         >
           View all →
-        </button>
+        </Link>
       </div>
 
       {/* Bento grid — first piece large, four beside it */}
       <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 auto-rows-[190px] md:auto-rows-[215px]">
         {newArrivals.map((p, i) => (
-          <button
+          <Link to={{ name: "product", id: p.id }}
             key={p.id}
-            onClick={() => navigate({ name: "product", id: p.id })}
             className={`group relative overflow-hidden rounded-3xl text-left shadow-sm hover:shadow-xl transition-all duration-500 ring-1 ring-[#f7a1a6]/20 ${
               i === 0 ? "col-span-2 row-span-2" : ""
             }`}
@@ -347,7 +416,7 @@ function NewArrivals() {
                 </span>
               </div>
             </div>
-          </button>
+          </Link>
         ))}
       </div>
     </section>

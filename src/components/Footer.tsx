@@ -2,7 +2,7 @@ import { useState } from "react";
 import Logo from "./Logo";
 import { FacebookIcon, InstagramIcon, PinterestIcon, TikTokIcon, YouTubeIcon, WhatsAppIcon } from "./Icons";
 import { waLink, telHref, socialUrl, handleLabel } from "../utils/contact";
-import { useRouter } from "../router";
+import { useRouter, Link } from "../router";
 import { useCatalog } from "../catalog";
 
 export default function Footer() {
@@ -132,21 +132,19 @@ export default function Footer() {
             <ul className="mt-4 space-y-2.5">
               {categories.slice(0, 6).map((c) => (
                 <li key={c.slug}>
-                  <button
-                    onClick={() => navigate({ name: "category", slug: c.slug })}
+                  <Link to={{ name: "category", slug: c.slug }}
                     className="text-sm text-[#1a2560]/70 hover:text-[#d9101f] transition text-left"
                   >
                     {c.short}
-                  </button>
+                  </Link>
                 </li>
               ))}
               <li>
-                <button
-                  onClick={() => navigate({ name: "shop" })}
+                <Link to={{ name: "shop" }}
                   className="text-sm text-[#d9101f] hover:text-[#1a2560] transition text-left"
                 >
                   View all →
-                </button>
+                </Link>
               </li>
             </ul>
           </div>
@@ -184,14 +182,13 @@ export default function Footer() {
         <div className="mt-14 border-t border-[#f7a1a6]/30 pt-6 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#1a2560]/60">
           <p>
             © {new Date().getFullYear()} {settings.siteName}. {settings.copyright}
-            <button
-              onClick={() => navigate({ name: "admin" })}
+            <Link to={{ name: "admin" }}
               aria-label="Admin"
               className="ml-2 text-[#1a2560]/25 hover:text-[#d9101f] transition"
               title="Admin"
             >
               ·
-            </button>
+            </Link>
           </p>
           <p className="flex items-center gap-4">
             <a href="#" className="hover:text-[#d9101f]">Privacy</a>

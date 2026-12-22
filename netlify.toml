@@ -5,10 +5,10 @@
 [build.environment]
   NODE_VERSION = "20"
 
-# SPA fallback (the site uses #/ links, but this keeps any deep link safe)
+# Any address without a page of its own (e.g. /admin) opens the app shell
 [[redirects]]
   from = "/*"
-  to = "/index.html"
+  to = "/app.html"
   status = 200
 
 # Faster repeat visits: keep images / built files in the visitor's browser

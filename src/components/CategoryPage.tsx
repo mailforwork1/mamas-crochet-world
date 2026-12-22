@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import ProductCard from "./ProductCard";
-import { useRouter } from "../router";
+import { useRouter, Link } from "../router";
 import { useCatalog } from "../catalog";
 import { SparkleIcon } from "./Icons";
+import { useSeo, organizationLd } from "../seo";
 
 export default function CategoryPage({ slug }: { slug?: string }) {
   const { navigate } = useRouter();
-  const { categories, products: allProducts, productsByCategory, productsBySubcategory } = useCatalog();
+  const { categories, products: allProducts, productsByCategory, productsBySubcategory, settings } = useCatalog();
   const meta = categories.find((c) => c.slug === slug);
   const isShop = !slug || slug === "all";
 
@@ -19,12 +20,11 @@ export default function CategoryPage({ slug }: { slug?: string }) {
     [slug, isShop]
   );
 
-  const defaultSub = subgroups.length > 0 ? subgroups[0].name : "all";
-  const [sub, setSub] = useState<string>(defaultSub);
+  const [sub, setSub] = useState<string>("all");
 
   // reset to the first sub-category whenever the category changes
   useEffect(() => {
-    setSub(subgroups.length > 0 ? subgroups[0].name : "all");
+    setSub("all");
   }, [slug, isShop]);
   const [sort, setSort] = useState<"featured" | "priceAsc" | "priceDesc">("featured");
 
@@ -34,6 +34,35 @@ export default function CategoryPage({ slug }: { slug?: string }) {
     if (sort === "priceDesc") list = [...list].sort((a, b) => b.price - a.price);
     return list;
   }, [items, sub, sort]);
+
+  const seoName = isShop ? "All Handmade Crochet Products" : meta?.name ?? "Shop";
+  useSeo({
+    title: isShop
+      ? `Shop Handmade Crochet in Pakistan | Keychains, Baby Wear, Bags | ${settings.siteName}`
+      : meta?.seoTitle ?? `${seoName} | ${settings.siteName}`,
+    description: isShop
+      ? "Browse every handmade crochet product: keychains, pouches, baby dresses, bags, home decor, cards and more. Made to order in Pakistan. Order on WhatsApp."
+      : meta?.seoDescription ?? settings.seoDescription,
+    path: isShop ? "/shop" : `/category/${slug}`,
+    image: items[0]?.image,
+    noindex: !isShop && !meta,
+    jsonLd: [
+      organizationLd(settings),
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: seoName,
+        url: typeof window !== "undefined" ? window.location.origin + (isShop ? "/shop" : `/category/${slug}`) : "",
+        hasPart: items.slice(0, 24).map((p) => ({
+          "@type": "Product",
+          name: p.name,
+          image: typeof window !== "undefined" ? window.location.origin + p.image : p.image,
+          url: typeof window !== "undefined" ? window.location.origin + `/product/${p.id}` : "",
+          offers: { "@type": "Offer", priceCurrency: "PKR", price: String(p.price), availability: "https://schema.org/InStock" },
+        })),
+      },
+    ],
+  });
 
   return (
     <div className="relative">
@@ -45,9 +74,9 @@ export default function CategoryPage({ slug }: { slug?: string }) {
         <div className="relative mx-auto max-w-7xl px-6 pt-10 pb-14">
           {/* Breadcrumb */}
           <nav className="text-xs tracking-[0.18em] uppercase text-[#1a2560]/60">
-            <button onClick={() => navigate({ name: "home" })} className="hover:text-[#d9101f]">Home</button>
+            <Link to={{ name: "home" }}  className="hover:text-[#d9101f]">Home</Link>
             <span className="mx-2">·</span>
-            <button onClick={() => navigate({ name: "shop" })} className="hover:text-[#d9101f]">Shop</button>
+            <Link to={{ name: "shop" }}  className="hover:text-[#d9101f]">Shop</Link>
             {!isShop && (
               <>
                 <span className="mx-2">·</span>
@@ -66,7 +95,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
               </h1>
               <p className="mt-4 max-w-xl text-[#1a2560]/75 leading-relaxed">
                 {isShop
-                  ? "Everything we make — from tiny pouches to heirloom cardigans, slow-stitched in our cottage studio."
+                  ? "Everything we make — keychains, pouches, baby wear, bags, home decor and handmade gifts, crocheted by hand and made to order."
                   : meta?.tagline}
               </p>
             </div>
@@ -74,7 +103,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
               <div className="rounded-2xl bg-white/70 ring-1 ring-[#f7a1a6]/25 p-5">
                 <p className="text-[0.7rem] tracking-[0.22em] uppercase text-[#d9101f]">Handmade care</p>
                 <p className="mt-2 leading-relaxed">
-                  Each piece is stitched to order in 7–14 days, wrapped in tissue with a wax-sealed note.
+                  Every piece is crocheted by hand and made to order. Message us on WhatsApp for your own colours and sizes.
                 </p>
               </div>
             </div>
@@ -87,6 +116,21 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                 Browse {meta?.name}
               </p>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
+                <button
+                  type="button"
+                  onClick={() => setSub("all")}
+                  aria-pressed={sub === "all"}
+                  className={`group relative aspect-[4/3] overflow-hidden rounded-3xl text-left transition-all duration-500 ${
+                    sub === "all" ? "ring-2 ring-[#d9101f] shadow-lg" : "ring-1 ring-[#f7a1a6]/30 hover:shadow-xl"
+                  }`}
+                >
+                  <img src={meta?.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  <div className={`absolute inset-0 ${sub === "all" ? "bg-gradient-to-t from-[#d9101f]/90 via-[#0f1740]/40 to-[#0f1740]/10" : "bg-gradient-to-t from-[#0f1740]/85 via-[#0f1740]/25 to-[#0f1740]/5"}`} />
+                  <div className="absolute inset-x-0 bottom-0 p-4">
+                    <span className="inline-block px-2 py-0.5 text-[10px] font-semibold bg-white/20 backdrop-blur-sm text-white rounded-full mb-1.5">{items.length} Products</span>
+                    <h3 className="font-serif text-sm md:text-base font-semibold text-white leading-tight">Show everything</h3>
+                  </div>
+                </button>
                 {subgroups.map((g) => {
                   const active = sub === g.name;
                   return (
@@ -104,6 +148,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                         src={g.image}
                         alt={g.name}
                         loading="lazy"
+                        decoding="async"
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                       />
                       <div
@@ -142,9 +187,8 @@ export default function CategoryPage({ slug }: { slug?: string }) {
         <section className="mx-auto max-w-7xl px-6 pt-12">
           <div className="grid grid-cols-3 md:grid-cols-5 lg:grid-cols-9 gap-3">
             {categories.map((c) => (
-              <button
+              <Link to={{ name: "category", slug: c.slug }}
                 key={c.slug}
-                onClick={() => navigate({ name: "category", slug: c.slug })}
                 className="group rounded-2xl bg-white/60 ring-1 ring-[#f7a1a6]/25 p-3 hover:bg-white hover:shadow transition text-center"
               >
                 <div className="mx-auto h-14 w-14 rounded-xl overflow-hidden">
@@ -153,7 +197,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                 <p className="mt-2 text-[0.6rem] tracking-[0.15em] uppercase text-[#1a2560] leading-tight">
                   {c.short}
                 </p>
-              </button>
+              </Link>
             ))}
           </div>
         </section>
@@ -207,9 +251,8 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                 .filter((c) => c.slug !== slug)
                 .slice(0, 4)
                 .map((c) => (
-                  <button
+                  <Link to={{ name: "category", slug: c.slug }}
                     key={c.slug}
-                    onClick={() => navigate({ name: "category", slug: c.slug })}
                     className="group relative overflow-hidden rounded-[24px] text-left"
                   >
                     <img src={c.image} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover group-hover:scale-105 transition duration-700" />
@@ -220,10 +263,20 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                         Explore →
                       </p>
                     </div>
-                  </button>
+                  </Link>
                 ))}
             </div>
           </div>
+        </section>
+      )}
+
+      {!isShop && meta?.intro && (
+        <section className="mx-auto max-w-4xl px-6 pb-20 pt-4 text-center">
+          <h2 className="font-serif text-2xl md:text-3xl text-[#1a2560]">About our handmade {meta.short.toLowerCase()}</h2>
+          <p className="mt-4 text-[#1a2560]/75 leading-relaxed">{meta.intro}</p>
+          <p className="mt-4 text-sm text-[#1a2560]/60">
+            Not sure which one to pick? Send us a message on WhatsApp — we'll help you choose and can make it in your favourite colours.
+          </p>
         </section>
       )}
     </div>
