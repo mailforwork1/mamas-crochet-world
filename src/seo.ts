@@ -94,6 +94,7 @@ export function organizationLd(settings: Settings): object {
     ...(tel ? { telephone: tel } : {}),
     ...(settings.email ? { email: settings.email } : {}),
     ...(settings.address ? { address: { "@type": "PostalAddress", streetAddress: settings.address, addressCountry: "PK" } } : {}),
+    ...(settings.mapsUrl ? { hasMap: settings.mapsUrl } : {}),
     areaServed: { "@type": "Country", name: "Pakistan" },
     currenciesAccepted: "PKR",
     paymentAccepted: "Cash on delivery",
@@ -101,7 +102,7 @@ export function organizationLd(settings: Settings): object {
   };
 }
 
-export function productLd(p: ProductDetail, settings: Settings): object[] {
+export function productLd(p: ProductDetail, settings: Settings, reviews: { name: string; rating: number; comment: string }[] = []): object[] {
   const url = origin() + `/product/${p.id}`;
   const images = Array.from(new Set([p.image, ...(p.gallery ?? [])])).map(abs);
   return [
@@ -114,6 +115,22 @@ export function productLd(p: ProductDetail, settings: Settings): object[] {
       sku: p.id,
       category: p.category,
       brand: { "@type": "Brand", name: settings.siteName },
+      // only REAL, approved customer reviews are ever included
+      ...(reviews.length
+        ? {
+            aggregateRating: {
+              "@type": "AggregateRating",
+              ratingValue: (reviews.reduce((a, r) => a + r.rating, 0) / reviews.length).toFixed(1),
+              reviewCount: String(reviews.length),
+            },
+            review: reviews.slice(0, 5).map((r) => ({
+              "@type": "Review",
+              author: { "@type": "Person", name: r.name },
+              reviewRating: { "@type": "Rating", ratingValue: String(r.rating), bestRating: "5" },
+              reviewBody: r.comment,
+            })),
+          }
+        : {}),
       offers: {
         "@type": "Offer",
         url,

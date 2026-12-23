@@ -44,12 +44,32 @@ export default function App() {
         </>
       )}
       <Footer />
+      <CreditBadge />
       <Panels />
     </div>
   );
 }
 
 /* ---------- SEO ---------- */
+/** Small floating credit button — can be switched off in Admin → Settings */
+function CreditBadge() {
+  const { settings } = useCatalog();
+  const { route } = useRouter();
+  if (!settings.showCredit || route.name === "admin") return null;
+  return (
+    <a
+      href="https://digital-dynamo-marketing.netlify.app"
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`fixed left-1/2 -translate-x-1/2 z-40 inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-white/90 px-3.5 py-1.5 text-[0.62rem] tracking-[0.08em] text-[#1a2560]/80 shadow-lg ring-1 ring-[#f7a1a6]/40 backdrop-blur hover:text-[#d9101f] hover:bg-white transition ${
+        route.name === "product" ? "bottom-24 lg:bottom-4" : "bottom-4"
+      }`}
+    >
+      <span aria-hidden className="text-[#d9101f]">✦</span> Website Designed By <strong className="font-semibold">Digital Dynamo</strong>
+    </a>
+  );
+}
+
 function AdminMeta() {
   useSeo({ title: "Admin", description: "Shop admin", path: "/admin", noindex: true });
   return null;
@@ -287,7 +307,7 @@ function Categories() {
               }`}
             >
               <img
-                src={c.image}
+                src={c.image || productsByCategory(c.slug)[0]?.image || "/og-image.jpg"}
                 alt={c.name}
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
@@ -441,7 +461,7 @@ function HandmadeStory() {
           <div className="relative overflow-hidden rounded-[40px] ring-1 ring-white shadow-[0_30px_80px_-30px_rgba(217,16,31,0.4)]">
             <img src={settings.storyImage} alt="Hands crocheting in a sunlit studio" loading="lazy" decoding="async" className="h-[560px] w-full object-cover" />
           </div>
-          <div className="hidden md:block absolute -bottom-10 -right-6 w-56 rounded-[28px] overflow-hidden ring-1 ring-white shadow-2xl rotate-[6deg]">
+          <div className="block absolute -bottom-6 right-2 w-32 sm:w-40 md:-bottom-10 md:-right-6 md:w-56 rounded-[22px] md:rounded-[28px] overflow-hidden ring-1 ring-white shadow-2xl rotate-[6deg]">
             <img src={settings.storyImage2} alt="Crochet roses" loading="lazy" decoding="async" className="aspect-[3/4] w-full object-cover" />
           </div>
         </div>

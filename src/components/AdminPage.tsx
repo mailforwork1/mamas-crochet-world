@@ -642,13 +642,182 @@ function ProductsTab() {
   );
 }
 
+const slugify = (s: string) =>
+  s.toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
+
+function SubRow({
+  catSlug,
+  name,
+  count,
+  image,
+}: {
+  catSlug: string;
+  name: string;
+  count: number;
+  image: string;
+}) {
+  const { renameSubcategory, deleteSubcategory, setSubImage } = useCatalog();
+  const [val, setVal] = useState(name);
+  useEffect(() => setVal(name), [name]);
+  const changed = val.trim() !== name;
+  return (
+    <div className="grid gap-3 rounded-xl bg-[#fdeee6]/40 p-4">
+      <div className="flex flex-wrap items-end gap-3">
+        <div className="min-w-[10rem] flex-1">
+          <p className="text-[0.62rem] tracking-[0.18em] uppercase text-[#1a2560]/55 mb-1.5">
+            Sub-category name <span className="text-[#1a2560]/40">({count} products)</span>
+          </p>
+          <input value={val} onChange={(e) => setVal(e.target.value)} className={inputCls} />
+        </div>
+        <button
+          type="button"
+          disabled={!changed || !val.trim()}
+          onClick={() => renameSubcategory(catSlug, name, val.trim())}
+          className="rounded-full bg-[#1a2560] px-5 py-3 text-[0.6rem] tracking-[0.18em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition disabled:opacity-30"
+        >
+          Rename
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            confirm(`Delete the sub-category “${name}”?\n\nIts ${count} products stay in this category, they just won't be grouped under this name.`) &&
+            deleteSubcategory(catSlug, name)
+          }
+          className="rounded-full px-5 py-3 text-[0.6rem] tracking-[0.18em] uppercase text-[#d9101f] ring-1 ring-[#d9101f]/30 hover:bg-[#fde2e3]/60"
+        >
+          Delete
+        </button>
+      </div>
+      <Field label="Picture shown for this sub-category">
+        <ImagePicker value={image} maxSize={900} onChange={(v) => setSubImage(name, v)} />
+      </Field>
+    </div>
+  );
+}
+
+function NewSubForm({ catSlug }: { catSlug: string }) {
+  const { products, moveToSubcategory } = useCatalog();
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const items = products.filter((p) => p.categorySlug === catSlug);
+  if (!open)
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="justify-self-start rounded-full bg-[#1a2560] px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
+      >
+        + Add a sub-category
+      </button>
+    );
+  return (
+    <div className="grid gap-3 rounded-xl bg-white p-4 ring-1 ring-[#f7a1a6]/40">
+      <Field label="New sub-category name">
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Eid Specials" className={inputCls} />
+      </Field>
+      <p className="text-[0.62rem] tracking-[0.18em] uppercase text-[#1a2560]/55">Tick the products that belong in it</p>
+      <div className="max-h-64 overflow-y-auto rounded-xl ring-1 ring-[#f7a1a6]/30 divide-y divide-[#fde2e3]/60 bg-[#fffaf6]">
+        {items.map((p) => (
+          <label key={p.id} className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm text-[#1a2560]">
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-[#d9101f]"
+              checked={picked.includes(p.id)}
+              onChange={(e) => setPicked(e.target.checked ? [...picked, p.id] : picked.filter((x) => x !== p.id))}
+            />
+            <img src={p.image} alt="" className="h-9 w-7 rounded object-cover" />
+            <span className="truncate">{p.name}</span>
+            <span className="ml-auto text-[0.62rem] text-[#1a2560]/45 truncate max-w-[9rem]">{p.subcategory ?? ""}</span>
+          </label>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={!name.trim() || picked.length === 0}
+          onClick={() => {
+            moveToSubcategory(catSlug, name.trim(), picked);
+            setOpen(false);
+            setName("");
+            setPicked([]);
+          }}
+          className="rounded-full bg-[#1a2560] px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition disabled:opacity-30"
+        >
+          Create ({picked.length} selected)
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="rounded-full px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#1a2560]/60 ring-1 ring-[#f7a1a6]/40">
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function CategoriesTab() {
-  const { categories, saveCategory, productsByCategory, productsBySubcategory, setSubImage } =
+  const { categories, saveCategory, deleteCategory, deleteProduct, products, productsByCategory, productsBySubcategory } =
     useCatalog();
   const [open, setOpen] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
+  const [newName, setNewName] = useState("");
+
+  const create = () => {
+    const name = newName.trim();
+    if (!name) return;
+    let slug = slugify(name) || "category";
+    let n = 2;
+    while (categories.some((c) => c.slug === slug)) slug = `${slugify(name)}-${n++}`;
+    saveCategory({ slug, name, short: name, tagline: "", image: "" });
+    setNewName("");
+    setAdding(false);
+    setOpen(slug);
+  };
+
+  const remove = (slug: string, name: string) => {
+    const items = products.filter((p) => p.categorySlug === slug);
+    const msg = items.length
+      ? `Delete the category “${name}” AND its ${items.length} products?\n\nThis cannot be undone after you press Publish.`
+      : `Delete the empty category “${name}”?`;
+    if (!confirm(msg)) return;
+    items.forEach((p) => deleteProduct(p.id));
+    deleteCategory(slug);
+    setOpen(null);
+  };
 
   return (
     <div className="grid gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-xs text-[#1a2560]/60 max-w-md">
+          Add, edit or delete categories and sub-categories. Press <strong>Publish changes</strong> afterwards.
+        </p>
+        {!adding ? (
+          <button
+            type="button"
+            onClick={() => setAdding(true)}
+            className="rounded-full bg-[#1a2560] px-6 py-2.5 text-[0.62rem] tracking-[0.2em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
+          >
+            + Add category
+          </button>
+        ) : (
+          <div className="flex w-full flex-wrap items-center gap-2 rounded-2xl bg-white/70 p-3 ring-1 ring-[#f7a1a6]/40">
+            <input
+              autoFocus
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && create()}
+              placeholder="Category name, e.g. Eid Gifts"
+              className={inputCls + " flex-1 min-w-[12rem]"}
+            />
+            <button type="button" onClick={create} disabled={!newName.trim()} className="rounded-full bg-[#d9101f] px-5 py-3 text-[0.6rem] tracking-[0.18em] uppercase text-white disabled:opacity-30">
+              Create
+            </button>
+            <button type="button" onClick={() => setAdding(false)} className="rounded-full px-5 py-3 text-[0.6rem] tracking-[0.18em] uppercase text-[#1a2560]/60 ring-1 ring-[#f7a1a6]/40">
+              Cancel
+            </button>
+          </div>
+        )}
+      </div>
+
       {categories.map((c) => {
         const expanded = open === c.slug;
         const subs = productsBySubcategory(c.slug);
@@ -673,50 +842,53 @@ function CategoriesTab() {
             </div>
 
             {expanded && (
-              <div className="border-t border-[#fde2e3]/50 p-5 grid gap-4">
+              <div className="border-t border-[#fde2e3]/50 p-5 grid gap-5">
                 <Field label="Category cover image">
-                  <ImagePicker
-                    value={c.image}
-                    onChange={(v) => saveCategory({ ...c, image: v })}
-                  />
+                  <ImagePicker value={c.image} maxSize={1000} onChange={(v) => saveCategory({ ...c, image: v })} />
                 </Field>
                 <div className="grid sm:grid-cols-2 gap-4">
                   <Field label="Name">
-                    <input
-                      value={c.name}
-                      onChange={(e) => saveCategory({ ...c, name: e.target.value, short: e.target.value })}
-                      className={inputCls}
-                    />
+                    <input value={c.name} onChange={(e) => saveCategory({ ...c, name: e.target.value, short: e.target.value })} className={inputCls} />
                   </Field>
                   <Field label="Tagline">
-                    <input
-                      value={c.tagline}
-                      onChange={(e) => saveCategory({ ...c, tagline: e.target.value })}
-                      className={inputCls}
-                    />
+                    <input value={c.tagline} onChange={(e) => saveCategory({ ...c, tagline: e.target.value })} className={inputCls} />
                   </Field>
                 </div>
-
-                {subs.length > 0 && (
-                  <div>
-                    <p className="text-[0.62rem] tracking-[0.2em] uppercase text-[#1a2560]/55 mb-3">
-                      Sub-category images
-                    </p>
-                    <div className="grid gap-4">
-                      {subs.map((s) => (
-                        <div key={s.name}>
-                          <p className="text-xs text-[#1a2560]/75 mb-1.5">
-                            {s.name} <span className="text-[#1a2560]/40">({s.items.length})</span>
-                          </p>
-                          <ImagePicker
-                            value={s.image}
-                            onChange={(v) => setSubImage(s.name, v)}
-                          />
-                        </div>
-                      ))}
-                    </div>
+                <details className="rounded-xl bg-[#fdeee6]/30 px-4 py-3">
+                  <summary className="cursor-pointer text-[0.65rem] tracking-[0.18em] uppercase text-[#1a2560]/70">Google search text (SEO)</summary>
+                  <div className="mt-4 grid gap-4">
+                    <Field label="Page title (about 60 characters)">
+                      <input value={c.seoTitle ?? ""} onChange={(e) => saveCategory({ ...c, seoTitle: e.target.value })} className={inputCls} />
+                    </Field>
+                    <Field label="Short description for Google (about 150 characters)">
+                      <textarea rows={2} value={c.seoDescription ?? ""} onChange={(e) => saveCategory({ ...c, seoDescription: e.target.value })} className={inputCls} />
+                    </Field>
+                    <Field label="Text shown at the bottom of the category page">
+                      <textarea rows={4} value={c.intro ?? ""} onChange={(e) => saveCategory({ ...c, intro: e.target.value })} className={inputCls} />
+                    </Field>
                   </div>
-                )}
+                </details>
+
+                <div className="grid gap-3">
+                  <p className="text-[0.62rem] tracking-[0.2em] uppercase text-[#1a2560]/55">Sub-categories</p>
+                  {subs.length === 0 && <p className="text-xs text-[#1a2560]/50">No sub-categories yet.</p>}
+                  {subs
+                    .filter((s) => s.name !== "Everything")
+                    .map((s) => (
+                      <SubRow key={s.name} catSlug={c.slug} name={s.name} count={s.items.length} image={s.image} />
+                    ))}
+                  <NewSubForm catSlug={c.slug} />
+                </div>
+
+                <div className="border-t border-[#fde2e3]/60 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => remove(c.slug, c.name)}
+                    className="rounded-full px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#d9101f] ring-1 ring-[#d9101f]/30 hover:bg-[#fde2e3]/60"
+                  >
+                    Delete this category
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -793,7 +965,7 @@ function SettingsTab() {
   const setLinks = (next: SocialLink[]) => updateSettings({ customLinks: next });
   const patchLink = (id: string, change: Partial<SocialLink>) =>
     setLinks(links.map((l) => (l.id === id ? { ...l, ...change } : l)));
-  const toggle = (k: "heroCardShow" | "showTestimonials", label: string) => (
+  const toggle = (k: "heroCardShow" | "showTestimonials" | "showCredit", label: string) => (
     <label className="flex items-center gap-3 text-sm text-[#1a2560]">
       <input
         type="checkbox"
@@ -839,6 +1011,8 @@ function SettingsTab() {
           {text("email", "Email address", "hello@yourshop.com")}
           {area("address", "Address", 2, "Shop / studio address")}
           {area("hours", "Opening hours (optional)", 2, "Mon–Sat, 10am – 8pm")}
+          {text("mapsUrl", "Google Maps link (shows a “Get directions” button)", "https://maps.app.goo.gl/…")}
+          {text("mapsEmbed", "Optional: map to show inside the website (Google Maps → Share → Embed a map → copy the src=… link)", "https://www.google.com/maps/embed?pb=…")}
         </>
       )}
 
@@ -852,6 +1026,37 @@ function SettingsTab() {
           {text("tiktok", "TikTok", "yourname")}
           {text("youtube", "YouTube", "yourchannel")}
         </>
+      )}
+
+      {card(
+        "Your own icons (optional)",
+        "Upload your own small icon (square PNG/WebP) for any button in the footer — e.g. the Gmail logo for email. Leave empty to keep the default icon.",
+        <div className="grid gap-4 sm:grid-cols-2">
+          {([
+            ["whatsapp", "WhatsApp"],
+            ["phone", "Phone call"],
+            ["email", "Email"],
+            ["maps", "Get directions"],
+            ["instagram", "Instagram"],
+            ["facebook", "Facebook"],
+            ["pinterest", "Pinterest"],
+            ["tiktok", "TikTok"],
+            ["youtube", "YouTube"],
+          ] as [string, string][]).map(([k, label]) => (
+            <Field key={k} label={label}>
+              <ImagePicker
+                value={settings.socialIcons?.[k] ?? ""}
+                maxSize={160}
+                onChange={(v) => {
+                  const next = { ...(settings.socialIcons ?? {}) };
+                  if (v) next[k] = v;
+                  else delete next[k];
+                  updateSettings({ socialIcons: next });
+                }}
+              />
+            </Field>
+          ))}
+        </div>
       )}
 
       {card(
@@ -905,9 +1110,13 @@ function SettingsTab() {
               type="button"
               onClick={async () => {
                 setShareMsg("Updating…");
-                const ok = await refreshShareImage();
+                const r = await refreshShareImage();
                 setShareBust(Date.now());
-                setShareMsg(ok ? "✓ Link preview picture updated." : "✕ Could not update — sign in again and make sure the SQL setup was run.");
+                setShareMsg(
+                  r.ok
+                    ? "✓ Link preview picture updated."
+                    : `✕ ${r.error ?? "Could not update."} (If this mentions permissions, run the latest SQL from SETUP.md → "Update SQL".)`
+                );
               }}
               className="rounded-full bg-[#1a2560] px-5 py-2.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
             >
@@ -996,6 +1205,7 @@ function SettingsTab() {
         <>
           {area("footerAbout", "Short text under the logo", 3)}
           {text("copyright", "Text after © (e.g. Stitched with love.)")}
+          {toggle("showCredit", "Show the small floating “Website Designed By Digital Dynamo” button")}
         </>
       )}
 
@@ -1035,6 +1245,95 @@ function SettingsTab() {
           onChange={(e) => e.target.files?.[0] && importJson(e.target.files[0])}
         />
       </div>
+    </div>
+  );
+}
+
+/* =================== REVIEWS =================== */
+type AdminReview = { id: string; product_id: string; name: string; rating: number; comment: string; status: "pending" | "approved" | "rejected"; created_at: string };
+
+function ReviewsTab() {
+  const { getToken } = useAuth();
+  const { products } = useCatalog();
+  const [rows, setRows] = useState<AdminReview[] | null>(null);
+  const [err, setErr] = useState("");
+  const [filter, setFilter] = useState<"pending" | "approved" | "all">("pending");
+
+  const load = async () => {
+    setErr("");
+    try {
+      const token = await getToken();
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/reviews?select=*&order=created_at.desc&limit=300`, { headers: sbHeaders(token) });
+      if (!res.ok) {
+        setErr((await sbError(res, "Could not load reviews.")) + " — run the latest SQL from SETUP.md (Update SQL) if you haven't yet.");
+        setRows([]);
+        return;
+      }
+      setRows((await res.json()) as AdminReview[]);
+    } catch {
+      setErr("Could not reach the server.");
+      setRows([]);
+    }
+  };
+  useEffect(() => {
+    load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const act = async (id: string, change: { status: AdminReview["status"] } | { delete: true }) => {
+    const token = await getToken();
+    const url = `${SUPABASE_URL}/rest/v1/reviews?id=eq.${encodeURIComponent(id)}`;
+    if ("delete" in change) await fetch(url, { method: "DELETE", headers: sbHeaders(token) });
+    else await fetch(url, { method: "PATCH", headers: sbHeaders(token, { "content-type": "application/json" }), body: JSON.stringify(change) });
+    load();
+  };
+
+  if (rows === null) return <p className="text-sm text-[#1a2560]/60">Loading reviews…</p>;
+  const list = rows.filter((r) => (filter === "all" ? true : filter === "pending" ? r.status === "pending" : r.status === "approved"));
+  return (
+    <div className="grid gap-4">
+      {err && <p className="rounded-xl bg-[#fde2e3]/50 px-4 py-3 text-sm text-[#d9101f]">{err}</p>}
+      <div className="flex flex-wrap gap-2">
+        {(["pending", "approved", "all"] as const).map((f) => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            className={`rounded-full px-4 py-2 text-[0.6rem] tracking-[0.18em] uppercase ${filter === f ? "bg-[#1a2560] text-[#fffaf6]" : "text-[#1a2560]/65 ring-1 ring-[#f7a1a6]/40"}`}
+          >
+            {f === "pending" ? `Waiting (${rows.filter((r) => r.status === "pending").length})` : f}
+          </button>
+        ))}
+      </div>
+      {list.length === 0 && <p className="text-sm text-[#1a2560]/55">Nothing here yet.</p>}
+      {list.map((r) => {
+        const p = products.find((x) => x.id === r.product_id);
+        return (
+          <div key={r.id} className="rounded-2xl bg-white/70 p-5 ring-1 ring-[#f7a1a6]/30">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-medium text-[#1a2560]">
+                <span className="text-[#f2b21c] tracking-wider">{"★".repeat(r.rating)}<span className="text-[#1a2560]/15">{"★".repeat(5 - r.rating)}</span></span>{" "}
+                · {r.name}
+              </p>
+              <span className={`rounded-full px-3 py-1 text-[0.6rem] tracking-[0.16em] uppercase ${r.status === "approved" ? "bg-[#cdeedd]/60 text-[#1f7a52]" : r.status === "pending" ? "bg-[#fde2e3] text-[#d9101f]" : "bg-[#1a2560]/10 text-[#1a2560]/60"}`}>
+                {r.status}
+              </span>
+            </div>
+            <p className="mt-1 text-xs text-[#1a2560]/55">
+              {p ? p.name : r.product_id} · {new Date(r.created_at).toLocaleString("en-PK")}
+            </p>
+            <p className="mt-3 text-sm leading-relaxed text-[#1a2560]/85 whitespace-pre-line">{r.comment}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {r.status !== "approved" && (
+                <button onClick={() => act(r.id, { status: "approved" })} className="rounded-full bg-[#1f7a52] px-5 py-2 text-[0.6rem] tracking-[0.18em] uppercase text-white">Approve</button>
+              )}
+              {r.status === "approved" && (
+                <button onClick={() => act(r.id, { status: "rejected" })} className="rounded-full px-5 py-2 text-[0.6rem] tracking-[0.18em] uppercase text-[#1a2560]/70 ring-1 ring-[#f7a1a6]/40">Hide</button>
+              )}
+              <button onClick={() => confirm("Delete this review for good?") && act(r.id, { delete: true })} className="rounded-full px-5 py-2 text-[0.6rem] tracking-[0.18em] uppercase text-[#d9101f] ring-1 ring-[#d9101f]/30">Delete</button>
+            </div>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -1263,7 +1562,7 @@ export default function AdminPage() {
     products, categories, isDirty,
     publish, publishing, lastPublished, publishError,
   } = useCatalog();
-  const [tab, setTab] = useState<"orders" | "products" | "categories" | "settings">("orders");
+  const [tab, setTab] = useState<"orders" | "products" | "categories" | "reviews" | "settings">("orders");
   const [done, setDone] = useState(false);
 
   if (!isAdmin) return <Login />;
@@ -1280,6 +1579,7 @@ export default function AdminPage() {
     { id: "orders", label: "Orders" },
     { id: "products", label: `Products (${products.length})` },
     { id: "categories", label: `Categories (${categories.length})` },
+    { id: "reviews", label: "Reviews" },
     { id: "settings", label: "Settings" },
   ] as const;
 
@@ -1367,6 +1667,7 @@ export default function AdminPage() {
         {tab === "orders" && <OrdersTab />}
         {tab === "products" && <ProductsTab />}
         {tab === "categories" && <CategoriesTab />}
+        {tab === "reviews" && <ReviewsTab />}
         {tab === "settings" && <SettingsTab />}
       </div>
     </div>

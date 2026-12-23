@@ -5,6 +5,8 @@ import { useCatalog } from "../catalog";
 import { useSeo, productLd, organizationLd } from "../seo";
 import { waLink } from "../utils/contact";
 import ProductCard from "./ProductCard";
+import ProductReviews from "./ProductReviews";
+import { useReviews } from "../reviews";
 import { HeartIcon, HookIcon, LeafIcon, SparkleIcon, WhatsAppIcon } from "./Icons";
 import { formatPrice } from "../utils/cn";
 
@@ -18,6 +20,7 @@ export default function ProductPage({ id }: { id: string }) {
   const { getProduct, products: allProducts, settings } = useCatalog();
   const { addToCart, isWished, toggleWish, setCartOpen } = useStore();
   const product = getProduct(id);
+  const { reviews, loaded: reviewsLoaded } = useReviews(id);
 
   const gallery = useMemo(
     () => Array.from(new Set([product?.image, ...(product?.gallery ?? [])].filter(Boolean) as string[])),
@@ -53,7 +56,7 @@ export default function ProductPage({ id }: { id: string }) {
     image: product?.image,
     type: "product",
     noindex: !product,
-    jsonLd: product ? [...productLd(product, settings), organizationLd(settings)] : [],
+    jsonLd: product ? [...productLd(product, settings, reviews), organizationLd(settings)] : [],
   });
 
   if (!product) {
@@ -321,6 +324,8 @@ export default function ProductPage({ id }: { id: string }) {
           </div>
         </div>
       </section>
+
+      <ProductReviews productId={product.id} productName={product.name} reviews={reviews} loaded={reviewsLoaded} />
 
       {/* related products */}
       {related.length > 0 && (

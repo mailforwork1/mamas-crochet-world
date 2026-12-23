@@ -107,3 +107,20 @@ npm run dev
   **Sitemaps → `sitemap.xml`** submit karein. Ye sab se zaroori qadam hai.
 - Admin mein naye products add karne ke baad Vercel/Netlify mein **Redeploy** karein, taake un ke SEO pages aur sitemap ban jayen
   (Redeploy ke waqt website aap ka *Publish* kiya hua catalog khud parh leti hai).
+
+
+## Update SQL (agar site pehle se chal rahi hai) — ek baar zaroor chalayen
+Naye features (customer reviews + link-preview picture ki permission) ke liye:
+1. Supabase → **SQL Editor → New query**.
+2. Zip ki file `supabase/update-2.sql` poori copy karke paste karein → **Run**.
+(Sirf nayi site banate waqt `schema.sql` mein ye sab pehle se shamil hai.)
+
+## Naye admin features
+- **Reviews tab:** customers product page par "Write a review" se review bhejte hain. Review pehle *waiting* mein aata hai;
+  aap **Approve** karein to public hota hai (Google ko bhi sirf asli approved reviews dikhte hain). Spam ke liye Hide/Delete.
+- **Categories tab:** **+ Add category**, category delete, aur har category ke andar **sub-categories** add / rename / delete.
+- **Settings → Contact:** *Google Maps link* se footer mein **Get directions** button aata hai. Chahein to *Embed a map* wala link
+  bhi daal dein, tab footer mein chhota map nazar aata hai.
+- **Settings → Your own icons:** WhatsApp, phone, email (Gmail logo), maps aur social buttons ke liye apne icons upload karein.
+- **Settings → Footer:** "Website Designed By Digital Dynamo" button on/off.
+- Site khulte waqt logo aur ghoomta hua yarn ka gola dikhta hai (loading screen).

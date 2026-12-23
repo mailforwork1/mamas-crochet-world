@@ -43,6 +43,15 @@ export type Settings = {
   address: string;
   hours: string;
 
+  /** Google Maps link for the "Get directions" button */
+  mapsUrl: string;
+  /** optional Google "Embed a map" link (https://www.google.com/maps/embed?…) to show a map in the footer */
+  mapsEmbed: string;
+  /** your own icons for contact / social buttons: whatsapp, phone, email, maps, instagram, facebook, pinterest, tiktok, youtube */
+  socialIcons: Record<string, string>;
+  /** show the small "Website Designed By …" button at the bottom of the site */
+  showCredit: boolean;
+
   /* social (handle or full link; leave empty to hide) */
   igHandle: string;
   facebook: string;
@@ -118,6 +127,11 @@ export const DEFAULT_SETTINGS: Settings = {
   email: "",
   address: "",
   hours: "",
+
+  mapsUrl: "https://maps.app.goo.gl/Z5wsBXfxruHLDBcE8?g_st=ac",
+  mapsEmbed: "",
+  socialIcons: {},
+  showCredit: true,
 
   igHandle: "mamas_crochet_world",
   facebook: "",
@@ -266,13 +280,13 @@ async function uploadToSupabase(file: File, token: string, max: number): Promise
  * It is made from the banner photo (1200×630) and saved to a fixed address,
  * which index.html points to, so changing the banner changes the link preview.
  */
-async function uploadShareImage(src: string, token: string): Promise<boolean> {
+async function uploadShareImage(src: string, token: string): Promise<{ ok: boolean; error?: string }> {
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const i = new Image();
       i.crossOrigin = "anonymous";
       i.onload = () => resolve(i);
-      i.onerror = reject;
+      i.onerror = () => reject(new Error("The banner photo could not be read."));
       i.src = src;
     });
     const W = 1200, H = 630;
@@ -295,15 +309,21 @@ async function uploadShareImage(src: string, token: string): Promise<boolean> {
       ctx.drawImage(img, (W - fw) / 2, 0, fw, H);
     }
     const blob = await new Promise<Blob | null>((resolve) => c.toBlob(resolve, "image/jpeg", 0.82));
-    if (!blob) return false;
-    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/og/share.jpg`, {
-      method: "POST",
-      headers: sbHeaders(token, { "content-type": "image/jpeg", "x-upsert": "true", "cache-control": "max-age=600" }),
-      body: blob,
-    });
-    return res.ok;
-  } catch {
-    return false;
+    if (!blob) return { ok: false, error: "Could not create the picture in this browser." };
+    const url = `${SUPABASE_URL}/storage/v1/object/${STORAGE_BUCKET}/og/share.jpg`;
+    const headers = sbHeaders(token, { "content-type": "image/jpeg", "cache-control": "max-age=600" });
+    // 1) create-or-replace, 2) replace an existing file, 3) delete the old one and create again
+    let res = await fetch(url, { method: "POST", headers: { ...headers, "x-upsert": "true" }, body: blob });
+    if (res.ok) return { ok: true };
+    const firstError = await sbError(res, `Upload failed (${res.status}).`);
+    res = await fetch(url, { method: "PUT", headers, body: blob });
+    if (res.ok) return { ok: true };
+    await fetch(url, { method: "DELETE", headers: sbHeaders(token) }).catch(() => undefined);
+    res = await fetch(url, { method: "POST", headers, body: blob });
+    if (res.ok) return { ok: true };
+    return { ok: false, error: firstError };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Unexpected error." };
   }
 }
 
@@ -366,6 +386,12 @@ type CatalogCtx = {
   saveCategory: (c: CategoryMeta) => void;
   deleteCategory: (slug: string) => void;
   setSubImage: (name: string, image: string) => void;
+  /** rename a sub-category everywhere (all its products move with it) */
+  renameSubcategory: (categorySlug: string, from: string, to: string) => void;
+  /** remove a sub-category name; its products stay in the category */
+  deleteSubcategory: (categorySlug: string, name: string) => void;
+  /** put the chosen products into a (new or existing) sub-category */
+  moveToSubcategory: (categorySlug: string, name: string, productIds: string[]) => void;
   updateSettings: (s: Partial<Settings>) => void;
   resetAll: () => void;
   importCatalog: (c: Catalog) => void;
@@ -381,7 +407,7 @@ type CatalogCtx = {
   uploadImage: (file: File, opts?: { maxSize?: number }) => Promise<string>;
   uploadImages: (files: File[]) => Promise<string[]>;
   /** rebuild the WhatsApp/Facebook link-preview picture from the current banner */
-  refreshShareImage: () => Promise<boolean>;
+  refreshShareImage: () => Promise<{ ok: boolean; error?: string }>;
   /** false only while a first-time visitor is still waiting for the shop settings */
   settingsReady: boolean;
 };
@@ -521,6 +547,43 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
           categories: c.categories.filter((x) => x.slug !== slug),
         }));
       },
+      renameSubcategory: (slug, from, to) => {
+        setDirty(true);
+        const next = to.trim();
+        setCatalog((c) => {
+          const subImages = { ...c.subImages };
+          if (subImages[from] !== undefined) {
+            if (next) subImages[next] = subImages[from];
+            delete subImages[from];
+          }
+          return {
+            ...c,
+            subImages,
+            products: c.products.map((p) =>
+              p.categorySlug === slug && p.subcategory === from ? { ...p, subcategory: next || undefined } : p
+            ),
+          };
+        });
+      },
+      deleteSubcategory: (slug, name) => {
+        setDirty(true);
+        setCatalog((c) => ({
+          ...c,
+          products: c.products.map((p) =>
+            p.categorySlug === slug && p.subcategory === name ? { ...p, subcategory: undefined } : p
+          ),
+        }));
+      },
+      moveToSubcategory: (slug, name, ids) => {
+        setDirty(true);
+        const set = new Set(ids);
+        setCatalog((c) => ({
+          ...c,
+          products: c.products.map((p) =>
+            p.categorySlug === slug && set.has(p.id) ? { ...p, subcategory: name.trim() || undefined } : p
+          ),
+        }));
+      },
       setSubImage: (name, image) => {
         setDirty(true);
         setCatalog((c) => ({ ...c, subImages: { ...c.subImages, [name]: image } }));
@@ -593,7 +656,7 @@ export function CatalogProvider({ children }: { children: ReactNode }) {
 
       refreshShareImage: async () => {
         const token = await getToken();
-        if (!supabaseConfigured || !token) return false;
+        if (!supabaseConfigured || !token) return { ok: false, error: "Please sign in again." };
         return await uploadShareImage(catalog.settings.heroImage, token);
       },
 

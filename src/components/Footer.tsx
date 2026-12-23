@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Logo from "./Logo";
-import { FacebookIcon, InstagramIcon, PinterestIcon, TikTokIcon, YouTubeIcon, WhatsAppIcon } from "./Icons";
+import { FacebookIcon, InstagramIcon, PinterestIcon, TikTokIcon, YouTubeIcon, WhatsAppIcon, MailIcon, MapPinIcon, PhoneIcon } from "./Icons";
 import { waLink, telHref, socialUrl, handleLabel } from "../utils/contact";
 import { useRouter, Link } from "../router";
 import { useCatalog } from "../catalog";
@@ -71,26 +71,33 @@ export default function Footer() {
             </p>
             <div className="mt-6 flex flex-wrap items-center gap-3">
               {[
-                { Icon: WhatsAppIcon, label: "WhatsApp", href: settings.whatsapp ? waLink(settings.whatsapp) : "" },
-                { Icon: InstagramIcon, label: "Instagram", href: socialUrl(settings.igHandle, "https://www.instagram.com/") },
-                { Icon: FacebookIcon, label: "Facebook", href: socialUrl(settings.facebook, "https://www.facebook.com/") },
-                { Icon: PinterestIcon, label: "Pinterest", href: socialUrl(settings.pinterest, "https://www.pinterest.com/") },
-                { Icon: TikTokIcon, label: "TikTok", href: socialUrl(settings.tiktok, "https://www.tiktok.com/@") },
-                { Icon: YouTubeIcon, label: "YouTube", href: socialUrl(settings.youtube, "https://www.youtube.com/@") },
+                { key: "whatsapp", Icon: WhatsAppIcon, label: "WhatsApp", href: settings.whatsapp ? waLink(settings.whatsapp) : "" },
+                { key: "phone", Icon: PhoneIcon, label: "Call us", href: settings.phone ? telHref(settings.phone) : "" },
+                { key: "email", Icon: MailIcon, label: "Email", href: settings.email ? `mailto:${settings.email}` : "" },
+                { key: "maps", Icon: MapPinIcon, label: "Get directions", href: settings.mapsUrl },
+                { key: "instagram", Icon: InstagramIcon, label: "Instagram", href: socialUrl(settings.igHandle, "https://www.instagram.com/") },
+                { key: "facebook", Icon: FacebookIcon, label: "Facebook", href: socialUrl(settings.facebook, "https://www.facebook.com/") },
+                { key: "pinterest", Icon: PinterestIcon, label: "Pinterest", href: socialUrl(settings.pinterest, "https://www.pinterest.com/") },
+                { key: "tiktok", Icon: TikTokIcon, label: "TikTok", href: socialUrl(settings.tiktok, "https://www.tiktok.com/@") },
+                { key: "youtube", Icon: YouTubeIcon, label: "YouTube", href: socialUrl(settings.youtube, "https://www.youtube.com/@") },
               ]
                 .filter((x) => x.href)
-                .map(({ Icon, label, href }) => (
-                  <a
-                    key={label}
-                    href={href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={label}
-                    className="grid h-10 w-10 place-items-center rounded-full bg-white text-[#d9101f] ring-1 ring-[#f7a1a6]/30 hover:bg-[#fde2e3] hover:scale-110 transition"
-                  >
-                    <Icon />
-                  </a>
-                ))}
+                .map(({ key, Icon, label, href }) => {
+                  const own = settings.socialIcons?.[key];
+                  return (
+                    <a
+                      key={key}
+                      href={href}
+                      target={key === "phone" || key === "email" ? undefined : "_blank"}
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                      title={label}
+                      className={`grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-[#f7a1a6]/30 hover:bg-[#fde2e3] hover:scale-110 transition ${own ? "p-2" : "text-[#d9101f]"}`}
+                    >
+                      {own ? <img src={own} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" /> : <Icon />}
+                    </a>
+                  );
+                })}
             </div>
             {(settings.customLinks ?? []).filter((l) => l.url.trim()).length > 0 && (
               <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -175,7 +182,28 @@ export default function Footer() {
               )}
               {settings.address && <li className="whitespace-pre-line">⌂ {settings.address}</li>}
               {settings.hours && <li className="whitespace-pre-line">◷ {settings.hours}</li>}
+              {settings.mapsUrl && (
+                <li>
+                  <a
+                    href={settings.mapsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#1a2560] px-5 py-2.5 text-[0.65rem] font-medium tracking-[0.18em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
+                  >
+                    <MapPinIcon size={16} /> Get directions
+                  </a>
+                </li>
+              )}
             </ul>
+            {/^https:\/\/www\.google\.com\/maps\/embed/.test(settings.mapsEmbed || "") && (
+              <iframe
+                title={`${settings.siteName} location`}
+                src={settings.mapsEmbed}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="mt-5 h-52 w-full rounded-2xl ring-1 ring-[#f7a1a6]/30"
+              />
+            )}
           </div>
         </div>
 

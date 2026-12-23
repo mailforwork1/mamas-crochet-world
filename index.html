@@ -34,8 +34,45 @@
         }
       })();
     </script>
+    <style id="boot-style">
+      #boot{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#fffaf6;transition:opacity .5s ease,visibility .5s ease;animation:bootsafety .5s ease 9s forwards}
+      #boot.hide{opacity:0;visibility:hidden;pointer-events:none}
+      #boot img{width:132px;height:132px;object-fit:contain;animation:bootfloat 2.4s ease-in-out infinite}
+      #boot .yarn{width:92px;height:92px;overflow:visible}
+      #boot .ball{transform-origin:46px 46px;animation:bootspin 1.5s linear infinite}
+      #boot .thread{stroke-dasharray:6 7;animation:bootthread .9s linear infinite}
+      #boot .shadow{transform-origin:46px 86px;animation:bootshadow 1.5s ease-in-out infinite}
+      #boot p{margin:0;font:600 .72rem/1 system-ui,sans-serif;letter-spacing:.34em;text-transform:uppercase;color:#1a2560;opacity:.55}
+      @keyframes bootspin{to{transform:rotate(360deg)}}
+      @keyframes bootthread{to{stroke-dashoffset:-26}}
+      @keyframes bootfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+      @keyframes bootshadow{0%,100%{transform:scaleX(1);opacity:.22}50%{transform:scaleX(.78);opacity:.12}}
+      @keyframes bootsafety{to{opacity:0;visibility:hidden}}
+    </style>
   </head>
   <body>
+    <div id="boot" aria-hidden="true">
+      <img src="/logo-sm.webp" width="132" height="132" alt="" />
+      <svg class="yarn" viewBox="0 0 92 92" fill="none">
+        <ellipse class="shadow" cx="46" cy="86" rx="26" ry="4" fill="#1a2560" />
+        <path class="thread" d="M70 66 C 84 64, 90 52, 84 44" stroke="#d9101f" stroke-width="3" stroke-linecap="round" />
+        <g class="ball">
+          <circle cx="46" cy="46" r="32" fill="#e5192b" />
+          <circle cx="46" cy="46" r="32" fill="url(#bootg)" />
+          <path d="M18 38c14 8 42 8 56 0M16 50c16 9 44 9 60 0M22 62c13 6 35 6 48 0M26 26c12 6 28 6 40 0" stroke="#ffffff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M34 16c-4 14-4 46 0 60M50 14c-5 16-5 48 0 64M64 20c-4 12-4 40 0 52" stroke="#8f0f1b" stroke-opacity=".45" stroke-width="2" stroke-linecap="round" />
+        </g>
+        <defs>
+          <radialGradient id="bootg" cx="34%" cy="30%" r="75%">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".45" />
+            <stop offset=".55" stop-color="#ffffff" stop-opacity="0" />
+            <stop offset="1" stop-color="#000000" stop-opacity=".22" />
+          </radialGradient>
+        </defs>
+      </svg>
+      <p>Loading</p>
+    </div>
+
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -8,9 +8,18 @@
      VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
 ------------------------------------------------------------------- */
 
-export const SUPABASE_URL = ((import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? "")
-  .trim()
-  .replace(/\/+$/, "");
+/** Keep only "https://<project>.supabase.co" even if extra text (/rest/v1, spaces, quotes) was pasted. */
+function cleanOrigin(raw: string): string {
+  const v = raw.trim().replace(/^["']|["']$/g, "");
+  if (!v) return "";
+  try {
+    return new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`).origin;
+  } catch {
+    return v.replace(/\/+$/, "");
+  }
+}
+
+export const SUPABASE_URL = cleanOrigin((import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? "");
 export const SUPABASE_ANON_KEY = ((import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? "").trim();
 
 /** true when both env variables are set */

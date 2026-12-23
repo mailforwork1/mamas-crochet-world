@@ -99,10 +99,10 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-1 text-[#1a2560]">
-          <button onClick={() => setSearchOpen(true)} aria-label="Search" className="hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition">
+          <button onClick={() => setSearchOpen(true)} aria-label="Search" className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition">
             <SearchIcon />
           </button>
-          <button onClick={() => setWishOpen(true)} aria-label="Wishlist" className="relative hidden sm:inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition">
+          <button onClick={() => setWishOpen(true)} aria-label="Wishlist" className="relative inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition">
             <HeartIcon />
             {wishCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-[#d9101f] text-[0.6rem] text-white grid place-items-center">

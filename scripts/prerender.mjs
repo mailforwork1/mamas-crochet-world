@@ -43,7 +43,7 @@ const siteUrl = (
   env.URL || // Netlify
   (env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${env.VERCEL_PROJECT_PRODUCTION_URL}` : "")
 ).trim().replace(/\/+$/, "");
-const supa = (env.VITE_SUPABASE_URL || "").trim().replace(/\/+$/, "");
+const supa = (() => { const v = (env.VITE_SUPABASE_URL || "").trim().replace(/^["']|["']$/g, ""); if (!v) return ""; try { return new URL(/^https?:\/\//i.test(v) ? v : "https://" + v).origin; } catch { return v.replace(/\/+$/, ""); } })();
 const anon = (env.VITE_SUPABASE_ANON_KEY || "").trim();
 if (!siteUrl) console.warn("[prerender] ⚠ No site address known (set VITE_SITE_URL). Canonical links and the sitemap need it.");
 
@@ -56,7 +56,7 @@ const DEFAULTS = {
     "Mama's Crochet World — handmade crochet keychains, baby dresses, bags, pouches, home decor and gifts in Pakistan. Made to order with love. Order easily on WhatsApp.",
   logoUrl: "/logo.webp", heroImage: "/images/hero.webp",
   whatsapp: "0334-9501696", phone: "0334-9501696", email: "", address: "",
-  igHandle: "mamas_crochet_world", facebook: "", pinterest: "", tiktok: "", youtube: "",
+  igHandle: "mamas_crochet_world", facebook: "", pinterest: "", tiktok: "", youtube: "", mapsUrl: "https://maps.app.goo.gl/Z5wsBXfxruHLDBcE8?g_st=ac",
   customLinks: [], freeWrapOver: 5000,
 };
 let products = bundled.products;
@@ -109,6 +109,7 @@ const orgLd = () => {
     description: settings.seoDescription,
     ...(tel ? { telephone: tel } : {}), ...(settings.email ? { email: settings.email } : {}),
     ...(settings.address ? { address: { "@type": "PostalAddress", streetAddress: settings.address, addressCountry: "PK" } } : {}),
+    ...(settings.mapsUrl ? { hasMap: settings.mapsUrl } : {}),
     areaServed: { "@type": "Country", name: "Pakistan" }, currenciesAccepted: "PKR", paymentAccepted: "Cash on delivery",
     ...(sameAs.length ? { sameAs } : {}),
   };
@@ -124,7 +125,8 @@ const footerHtml = () => {
   return `<footer><p><strong>${esc(settings.siteName)}</strong> — handmade crochet, made to order in Pakistan.` +
     (wa ? ` Order on <a href="${wa}" rel="noopener">WhatsApp ${esc(settings.whatsapp)}</a>.` : "") +
     (settings.email ? ` Email: <a href="mailto:${esc(settings.email)}">${esc(settings.email)}</a>.` : "") +
-    (settings.address ? ` ${esc(settings.address)}` : "") + `</p></footer>`;
+    (settings.address ? ` ${esc(settings.address)}` : "") +
+    (settings.mapsUrl ? ` <a href="${esc(settings.mapsUrl)}" rel="noopener">Get directions</a>.` : "") + `</p></footer>`;
 };
 
 function homePage() {

@@ -20,3 +20,15 @@ createRoot(document.getElementById("root")!).render(
     </RouterProvider>
   </StrictMode>
 );
+
+/* Hide the logo + yarn-ball loading screen (see #boot in index.html) once the site is on screen. */
+const boot = document.getElementById("boot");
+if (boot) {
+  const MIN_SHOWN_MS = 900; // let the little animation be seen, even on fast connections
+  const hide = () => {
+    boot.classList.add("hide");
+    window.setTimeout(() => boot.remove(), 700);
+  };
+  const wait = Math.max(0, MIN_SHOWN_MS - performance.now());
+  window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.setTimeout(hide, wait)));
+}
