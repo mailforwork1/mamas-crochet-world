@@ -209,10 +209,11 @@ export default function CategoryPage({ slug }: { slug?: string }) {
           <p className="text-xs tracking-[0.18em] uppercase text-[#1a2560]/70">
             {filtered.length} pieces
           </p>
-          <label className="text-xs tracking-[0.18em] uppercase text-[#1a2560]/70 flex items-center gap-2">
+          <label className="text-xs tracking-[0.18em] uppercase text-[#1a2560]/70 flex flex-wrap items-center gap-2 max-w-full">
             Sort
             <select
               value={sort}
+              style={{ maxWidth: "11rem" }}
               onChange={(e) => setSort(e.target.value as typeof sort)}
               className="bg-transparent border-b border-[#f7a1a6]/50 px-2 py-1 text-[#1a2560] outline-none focus:border-[#d9101f]"
             >

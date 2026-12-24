@@ -31,7 +31,7 @@ export default function Header() {
         </div>
       </div>
 
-      <div className="mx-auto max-w-7xl px-6 py-1.5 flex items-center justify-between gap-6">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 py-1.5 flex items-center justify-between gap-3 sm:gap-6">
         <Link to={{ name: "home" }} aria-label={`${settings.siteName} home`} className="shrink-0">
           <Logo size={80} />
         </Link>
@@ -99,10 +99,10 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-1 text-[#1a2560]">
-          <button onClick={() => setSearchOpen(true)} aria-label="Search" className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition">
+          <button onClick={() => setSearchOpen(true)} aria-label="Search" className="inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition">
             <SearchIcon />
           </button>
-          <button onClick={() => setWishOpen(true)} aria-label="Wishlist" className="relative inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition">
+          <button onClick={() => setWishOpen(true)} aria-label="Wishlist" className="relative inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition">
             <HeartIcon />
             {wishCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-[#d9101f] text-[0.6rem] text-white grid place-items-center">
@@ -110,7 +110,7 @@ export default function Header() {
               </span>
             )}
           </button>
-          <button onClick={() => setCartOpen(true)} aria-label="Cart" className="relative inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition">
+          <button onClick={() => setCartOpen(true)} aria-label="Cart" className="relative inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition">
             <BagIcon />
             {cartCount > 0 && (
               <span className="absolute -top-0.5 -right-0.5 h-4 w-4 rounded-full bg-[#d9101f] text-[0.6rem] text-white grid place-items-center">
@@ -120,7 +120,7 @@ export default function Header() {
           </button>
           <button
             aria-label="Toggle menu"
-            className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition"
+            className="lg:hidden inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-full hover:bg-[#fde2e3]/40 transition"
             onClick={() => setOpen(!open)}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none">

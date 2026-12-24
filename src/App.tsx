@@ -152,7 +152,7 @@ function Hero() {
       <div className="pointer-events-none absolute top-40 -right-24 h-96 w-96 rounded-full bg-[#e4d6f6]/40 blur-3xl" />
 
       <div className="mx-auto max-w-7xl px-6 pt-10 lg:pt-16 pb-20 grid lg:grid-cols-12 gap-10 items-center">
-        <div className="lg:col-span-5 relative z-10 float-up">
+        <div className="min-w-0 lg:col-span-5 relative z-10 float-up">
           <p className="inline-flex items-center gap-2 text-[0.7rem] tracking-[0.3em] uppercase text-[#d9101f]">
             <SparkleIcon size={14} /> {settings.heroEyebrow}
           </p>
@@ -186,17 +186,17 @@ function Hero() {
             </a>
           </div>
 
-          <div className="mt-12 flex items-center gap-8">
+          <div className="mt-12 grid grid-cols-3 gap-3 sm:flex sm:items-center sm:gap-8">
             <Stat number={settings.stat1Value} label={settings.stat1Label} />
-            <span className="h-8 w-px bg-[#f7a1a6]/50" />
+            <span className="hidden sm:block h-8 w-px bg-[#f7a1a6]/50" />
             <Stat number={settings.stat2Value} label={settings.stat2Label} />
-            <span className="h-8 w-px bg-[#f7a1a6]/50" />
+            <span className="hidden sm:block h-8 w-px bg-[#f7a1a6]/50" />
             <Stat number={settings.stat3Value} label={settings.stat3Label} />
           </div>
         </div>
 
         {/* Hero image */}
-        <div className="lg:col-span-7 relative">
+        <div className="min-w-0 lg:col-span-7 relative">
           <div className="relative">
             <div className="absolute -inset-4 rounded-[44px] bg-gradient-to-br from-[#fde2e3] via-[#fffaf6] to-[#cdeedd]/60 blur-xl opacity-70" />
             <div className="relative overflow-hidden rounded-[40px] ring-1 ring-white/60 shadow-[0_40px_120px_-40px_rgba(217,16,31,0.45)]">
@@ -246,9 +246,9 @@ function Hero() {
 
 function Stat({ number, label }: { number: string; label: string }) {
   return (
-    <div>
-      <div className="font-serif text-2xl text-[#1a2560]">{number}</div>
-      <div className="text-[0.65rem] tracking-[0.22em] uppercase text-[#1a2560]/55 mt-1">{label}</div>
+    <div className="min-w-0">
+      <div className="font-serif text-xl sm:text-2xl text-[#1a2560] break-words leading-tight">{number}</div>
+      <div className="text-[0.58rem] sm:text-[0.65rem] tracking-[0.14em] sm:tracking-[0.22em] uppercase text-[#1a2560]/55 mt-1 break-words">{label}</div>
     </div>
   );
 }
