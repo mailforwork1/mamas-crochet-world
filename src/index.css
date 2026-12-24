@@ -44,3 +44,16 @@ html, body, #root {
   background-repeat: repeat-x;
   background-position: bottom;
 }
+
+
+/* Never let a decorative element make the page wider than the phone screen
+   (that is what made some phones zoom out / cut the right side). */
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+#root {
+  max-width: 100vw;
+  overflow-x: clip;
+}

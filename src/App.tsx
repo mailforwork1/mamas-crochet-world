@@ -18,7 +18,7 @@ export default function App() {
   const { route } = useRouter();
 
   return (
-    <div className="min-h-screen bg-[#fffaf6] text-[#1a2560]">
+    <div className="min-h-screen bg-[#fffaf6] text-[#1a2560] overflow-x-clip">
       <Header />
       {route.name === "admin" ? (
         <Suspense fallback={<div className="min-h-[60vh] grid place-items-center text-sm text-[#1a2560]/50">Loading…</div>}>

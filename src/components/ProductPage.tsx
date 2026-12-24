@@ -109,7 +109,7 @@ export default function ProductPage({ id }: { id: string }) {
   ].filter((x) => x.v);
 
   return (
-    <div className="relative pb-28 lg:pb-0">
+    <div className="relative overflow-x-clip pb-28 lg:pb-0">
       <div className="pointer-events-none absolute top-0 -left-24 h-96 w-96 rounded-full bg-[#fde2e3]/40 blur-3xl" />
       <div className="pointer-events-none absolute top-60 -right-24 h-96 w-96 rounded-full bg-[#e4d6f6]/40 blur-3xl" />
 
