@@ -87,6 +87,16 @@ if (supa && anon) {
   }
 }
 
+/* ---------- videos: search engines and link previews need a picture ---------- */
+const isVideo = (u) => /\.(mp4|webm)(\?|#|$)/i.test(u || "");
+products = products.map((p) => {
+  const stills = [p.image, ...(p.gallery || [])].filter((x) => x && !isVideo(x));
+  return { ...p, image: stills[0] || "/og-image.jpg", gallery: stills };
+});
+categories = categories.map((c) => (isVideo(c.image) ? { ...c, image: "" } : c));
+if (isVideo(settings.logoUrl)) settings.logoUrl = "/logo.webp";
+if (isVideo(settings.heroImage)) settings.heroImage = "/og-image.jpg";
+
 /* ---------- helpers ---------- */
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const abs = (u) => (/^https?:\/\//i.test(u || "") ? u : siteUrl + (String(u || "").startsWith("/") ? u : "/" + u));
