@@ -15,6 +15,7 @@ import {
   type CategoryMeta,
 } from "./data";
 import { useAuth } from "./auth";
+import { isVideo } from "./utils/media";
 import { SUPABASE_URL, supabaseConfigured, sbHeaders, sbError, storagePublicUrl, STORAGE_BUCKET } from "./supabase";
 
 /* ------------------------------------------------------------------
@@ -228,7 +229,17 @@ async function prepareImage(file: File, max: number): Promise<{ blob: Blob; ext:
   const type = file.type || "image/jpeg";
   const extOf = (t: string) =>
     t === "image/png" ? "png" : t === "image/webp" ? "webp" : t === "image/gif" ? "gif" : "jpg";
-  if (type === "image/gif") return { blob: file, ext: "gif" };
+  const tooBig = file.size > 15 * 1024 * 1024;
+  if (type.startsWith("video/")) {
+    if (type !== "video/mp4" && type !== "video/webm")
+      throw new Error("Please upload an MP4 (or WebM) video. iPhone .MOV videos don't play on all phones.");
+    if (tooBig) throw new Error("This video is bigger than 15 MB. Please make it shorter or smaller.");
+    return { blob: file, ext: type === "video/mp4" ? "mp4" : "webm" };
+  }
+  if (type === "image/gif") {
+    if (tooBig) throw new Error("This GIF is bigger than 15 MB. Please use a smaller one.");
+    return { blob: file, ext: "gif" };
+  }
   try {
     const url = URL.createObjectURL(file);
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -280,15 +291,41 @@ async function uploadToSupabase(file: File, token: string, max: number): Promise
  * It is made from the banner photo (1200×630) and saved to a fixed address,
  * which index.html points to, so changing the banner changes the link preview.
  */
+async function loadDrawable(src: string): Promise<CanvasImageSource & { width: number; height: number }> {
+  const fail = () => new Error("The banner could not be read.");
+  if (isVideo(src)) {
+    const v = document.createElement("video");
+    v.crossOrigin = "anonymous";
+    v.muted = true;
+    v.preload = "auto";
+    await new Promise<void>((resolve, reject) => {
+      v.onloadeddata = () => resolve();
+      v.onerror = () => reject(fail());
+      v.src = src;
+      v.load();
+    });
+    await new Promise<void>((resolve) => {
+      v.onseeked = () => resolve();
+      v.currentTime = Math.min(0.5, (v.duration || 1) / 2);
+      window.setTimeout(resolve, 2000);
+    });
+    v.width = v.videoWidth;
+    v.height = v.videoHeight;
+    return v;
+  }
+  return await new Promise<HTMLImageElement>((resolve, reject) => {
+    const i = new Image();
+    i.crossOrigin = "anonymous";
+    i.onload = () => resolve(i);
+    i.onerror = () => reject(fail());
+    i.src = src;
+  });
+}
+
 async function uploadShareImage(src: string, token: string): Promise<{ ok: boolean; error?: string }> {
   try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const i = new Image();
-      i.crossOrigin = "anonymous";
-      i.onload = () => resolve(i);
-      i.onerror = () => reject(new Error("The banner photo could not be read."));
-      i.src = src;
-    });
+    // a video banner: use one of its first frames as the preview picture
+    const img = await loadDrawable(src);
     const W = 1200, H = 630;
     const c = document.createElement("canvas");
     c.width = W;

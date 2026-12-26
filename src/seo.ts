@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import type { ProductDetail } from "./data";
 import type { Settings } from "./catalog";
 import { waNumber } from "./utils/contact";
+import { isVideo, stillOf } from "./utils/media";
 
 /* ------------------------------------------------------------------
    Search-engine & link-preview tags for the page being viewed.
@@ -48,7 +49,7 @@ export function useSeo(seo: Seo) {
       document.head.appendChild(link);
     }
     link.href = url;
-    const img = seo.image ? abs(seo.image) : "";
+    const img = seo.image ? abs(isVideo(seo.image) ? "/og-image.jpg" : seo.image) : "";
     setMeta("property", "og:type", seo.type ?? "website");
     setMeta("property", "og:title", seo.title);
     setMeta("property", "og:description", seo.description);
@@ -88,8 +89,8 @@ export function organizationLd(settings: Settings): object {
     "@type": "Store",
     name: settings.siteName,
     url: origin() + "/",
-    logo: abs(settings.logoUrl || "/logo.webp"),
-    image: abs(settings.heroImage || "/og-image.jpg"),
+    logo: abs(stillOf([settings.logoUrl]) || "/logo.webp"),
+    image: abs(stillOf([settings.heroImage]) || "/og-image.jpg"),
     description: settings.seoDescription,
     ...(tel ? { telephone: tel } : {}),
     ...(settings.email ? { email: settings.email } : {}),
@@ -104,7 +105,7 @@ export function organizationLd(settings: Settings): object {
 
 export function productLd(p: ProductDetail, settings: Settings, reviews: { name: string; rating: number; comment: string }[] = []): object[] {
   const url = origin() + `/product/${p.id}`;
-  const images = Array.from(new Set([p.image, ...(p.gallery ?? [])])).map(abs);
+  const images = Array.from(new Set([p.image, ...(p.gallery ?? [])])).filter((x) => !isVideo(x)).map(abs);
   return [
     {
       "@context": "https://schema.org",
