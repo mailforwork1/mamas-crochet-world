@@ -124,3 +124,11 @@ Naye features (customer reviews + link-preview picture ki permission) ke liye:
 - **Settings → Your own icons:** WhatsApp, phone, email (Gmail logo), maps aur social buttons ke liye apne icons upload karein.
 - **Settings → Footer:** "Website Designed By Digital Dynamo" button on/off.
 - Site khulte waqt logo aur ghoomta hua yarn ka gola dikhta hai (loading screen).
+
+## Video aur GIF upload
+- Ek dafa `supabase/update-3.sql` ko SQL Editor → New query mein Run karein.
+- Admin mein har "Upload photo / video" button se MP4 (ya WebM) video aur GIF bhi upload hota hai (max 15 MB).
+  iPhone ki .MOV video pehle MP4 mein badal lein.
+- Video bina awaz ke khud chalti aur dohrati hai. Chhoti (5–10 second, 2–3 MB) video rakhein: bari video site slow karti hai
+  aur Supabase free plan ka data jaldi khatam hota hai.
+- Google aur WhatsApp preview mein photo hi aati hai, is liye product ki kam az kam ek photo gallery mein zaroor rakhein.
