@@ -78,12 +78,12 @@ grant select, update, delete on public.orders to authenticated;
 
 -- 4) IMAGE STORAGE (logo, banner, product photos) ----------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('media', 'media', true, 5242880,
-        array['image/jpeg','image/png','image/webp','image/gif'])
+values ('media', 'media', true, 15728640,
+        array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'])
 on conflict (id) do update
   set public = true,
-      file_size_limit = 5242880,
-      allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif'];
+      file_size_limit = 15728640,
+      allowed_mime_types = array['image/jpeg','image/png','image/webp','image/gif','video/mp4','video/webm'];
 
 drop policy if exists "media: admin upload" on storage.objects;
 drop policy if exists "media: admin update" on storage.objects;
