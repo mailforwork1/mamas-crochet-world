@@ -4,6 +4,8 @@ import { useRouter, Link } from "../router";
 import { useCatalog } from "../catalog";
 import { SparkleIcon } from "./Icons";
 import { useSeo, organizationLd } from "../seo";
+import { stillOf } from "../utils/media";
+import Media from "./Media";
 
 export default function CategoryPage({ slug }: { slug?: string }) {
   const { navigate } = useRouter();
@@ -44,7 +46,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
       ? "Browse every handmade crochet product: keychains, pouches, baby dresses, bags, home decor, cards and more. Made to order in Pakistan. Order on WhatsApp."
       : meta?.seoDescription ?? settings.seoDescription,
     path: isShop ? "/shop" : `/category/${slug}`,
-    image: items[0]?.image,
+    image: stillOf(items.slice(0, 12).map((p) => p.image)) ?? "/og-image.jpg",
     noindex: !isShop && !meta,
     jsonLd: [
       organizationLd(settings),
@@ -124,7 +126,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                     sub === "all" ? "ring-2 ring-[#d9101f] shadow-lg" : "ring-1 ring-[#f7a1a6]/30 hover:shadow-xl"
                   }`}
                 >
-                  <img src={meta?.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
+                  <Media src={meta?.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   <div className={`absolute inset-0 ${sub === "all" ? "bg-gradient-to-t from-[#d9101f]/90 via-[#0f1740]/40 to-[#0f1740]/10" : "bg-gradient-to-t from-[#0f1740]/85 via-[#0f1740]/25 to-[#0f1740]/5"}`} />
                   <div className="absolute inset-x-0 bottom-0 p-4">
                     <span className="inline-block px-2 py-0.5 text-[10px] font-semibold bg-white/20 backdrop-blur-sm text-white rounded-full mb-1.5">{items.length} Products</span>
@@ -144,7 +146,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                           : "ring-1 ring-[#f7a1a6]/30 hover:shadow-xl"
                       }`}
                     >
-                      <img
+                      <Media
                         src={g.image}
                         alt={g.name}
                         loading="lazy"
@@ -192,7 +194,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                 className="group rounded-2xl bg-white/60 ring-1 ring-[#f7a1a6]/25 p-3 hover:bg-white hover:shadow transition text-center"
               >
                 <div className="mx-auto h-14 w-14 rounded-xl overflow-hidden">
-                  <img src={c.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover group-hover:scale-105 transition" />
+                  <Media src={c.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover group-hover:scale-105 transition" />
                 </div>
                 <p className="mt-2 text-[0.6rem] tracking-[0.15em] uppercase text-[#1a2560] leading-tight">
                   {c.short}
@@ -256,7 +258,7 @@ export default function CategoryPage({ slug }: { slug?: string }) {
                     key={c.slug}
                     className="group relative overflow-hidden rounded-[24px] text-left"
                   >
-                    <img src={c.image} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover group-hover:scale-105 transition duration-700" />
+                    <Media src={c.image} alt="" loading="lazy" decoding="async" className="aspect-[4/5] w-full object-cover group-hover:scale-105 transition duration-700" />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#1a2560]/70 via-[#1a2560]/10 to-transparent" />
                     <div className="absolute inset-x-4 bottom-4 text-[#fffaf6]">
                       <p className="font-serif text-lg">{c.short}</p>

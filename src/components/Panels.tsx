@@ -7,6 +7,7 @@ import { waLink } from "../utils/contact";
 import { SUPABASE_URL, supabaseConfigured, sbHeaders } from "../supabase";
 import type { Settings } from "../catalog";
 import { formatPrice } from "../utils/cn";
+import Media from "./Media";
 
 /* ---------- shared shell ---------- */
 function Drawer({
@@ -397,7 +398,7 @@ function CartPanel() {
                 }}
                 className="h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#fdeee6]/50"
               >
-                <img src={product!.image} alt="" className="h-full w-full object-cover" />
+                <Media src={product!.image} alt="" className="h-full w-full object-cover" />
               </button>
               <div className="min-w-0 flex-1">
                 <p className="font-serif text-sm text-[#1a2560] leading-snug">{product!.name}</p>
@@ -495,7 +496,7 @@ function WishPanel() {
                 }}
                 className="h-24 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#fdeee6]/50"
               >
-                <img src={p!.image} alt="" className="h-full w-full object-cover" />
+                <Media src={p!.image} alt="" className="h-full w-full object-cover" />
               </button>
               <div className="min-w-0 flex-1">
                 <p className="font-serif text-sm text-[#1a2560] leading-snug">{p!.name}</p>
@@ -632,7 +633,7 @@ function SearchPanel() {
                       }}
                       className="mt-1 flex w-full items-center gap-3 rounded-2xl p-2 text-left hover:bg-[#fde2e3]/30"
                     >
-                      <img src={c.image} alt="" className="h-10 w-10 rounded-lg object-cover" />
+                      <Media src={c.image} alt="" className="h-10 w-10 rounded-lg object-cover" />
                       <span className="font-serif text-sm text-[#1a2560]">{c.name}</span>
                     </button>
                   ))}
@@ -652,7 +653,7 @@ function SearchPanel() {
                       }}
                       className="mt-1 flex w-full items-center gap-3 rounded-2xl p-2 text-left hover:bg-[#fde2e3]/30"
                     >
-                      <img src={p.image} alt="" className="h-12 w-12 rounded-lg object-cover" />
+                      <Media src={p.image} alt="" className="h-12 w-12 rounded-lg object-cover" />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-serif text-sm text-[#1a2560]">{p.name}</span>
                         <span className="block text-[0.65rem] text-[#1a2560]/55">{p.category}</span>

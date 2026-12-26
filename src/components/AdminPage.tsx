@@ -6,6 +6,7 @@ import { waLink } from "../utils/contact";
 import { useRouter } from "../router";
 import { formatPrice } from "../utils/cn";
 import type { ProductDetail } from "../data";
+import Media from "./Media";
 
 /* =================== LOGIN =================== */
 function Login() {
@@ -227,14 +228,14 @@ function ImagePicker({
     <div className="flex gap-3">
       <div className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-[#fdeee6]/60 ring-1 ring-[#f7a1a6]/30">
         {value ? (
-          <img src={value} alt="" className="h-full w-full object-cover" />
+          <Media src={value} alt="" className="h-full w-full object-cover" />
         ) : (
-          <div className="grid h-full w-full place-items-center text-[#1a2560]/30 text-xs">No image</div>
+          <div className="grid h-full w-full place-items-center text-[#1a2560]/30 text-xs">No file</div>
         )}
       </div>
       <div className="min-w-0 flex-1 grid gap-2">
         <input
-          value={value.startsWith("data:") ? "(uploaded image)" : value}
+          value={value.startsWith("data:") ? "(uploaded file)" : value}
           onChange={(e) => onChange(e.target.value)}
           readOnly={value.startsWith("data:")}
           placeholder="/images/your-photo.webp  or  https://…"
@@ -246,7 +247,7 @@ function ImagePicker({
             onClick={() => fileRef.current?.click()}
             className="rounded-full bg-[#1a2560] px-4 py-1.5 text-[0.6rem] tracking-[0.18em] uppercase text-[#fffaf6] hover:bg-[#d9101f] transition"
           >
-              {busy ? "Uploading…" : "Upload photo"}
+              {busy ? "Uploading…" : "Upload photo / video"}
           </button>
           {value && (
             <button
@@ -262,7 +263,7 @@ function ImagePicker({
         <input
           ref={fileRef}
           type="file"
-          accept="image/*"
+          accept="image/*,video/mp4,video/webm"
           hidden
           onChange={(e) => e.target.files?.[0] && pick(e.target.files[0])}
         />
@@ -326,7 +327,7 @@ function GalleryPicker({
             key={src + i}
             className="group relative h-20 w-20 overflow-hidden rounded-xl bg-[#fdeee6]/60 ring-1 ring-[#f7a1a6]/30"
           >
-            <img src={src} alt="" className="h-full w-full object-cover" />
+            <Media src={src} alt="" className="h-full w-full object-cover" />
             <button
               type="button"
               onClick={() => onChange(value.filter((_, k) => k !== i))}
@@ -347,7 +348,7 @@ function GalleryPicker({
           onClick={() => fileRef.current?.click()}
           className="grid h-20 w-20 place-items-center rounded-xl bg-white text-center text-[0.6rem] leading-tight text-[#1a2560]/55 ring-1 ring-dashed ring-[#f7a1a6]/60 hover:text-[#d9101f] hover:ring-[#d9101f] transition"
         >
-          {busy ? "Uploading…" : "+ Add\nphotos"}
+          {busy ? "Uploading…" : "+ Add\nphoto/video"}
         </button>
       </div>
 
@@ -377,13 +378,13 @@ function GalleryPicker({
 
       {err && <p className="text-[0.65rem] text-[#d9101f]">{err}</p>}
       <p className="text-[0.62rem] text-[#1a2560]/45">
-        Upload several photos at once, or paste a link. The main photo above is shown first.
+        Upload several photos, GIFs or short MP4 videos (max 15 MB each), or paste a link. The main photo above is shown first.
       </p>
 
       <input
         ref={fileRef}
         type="file"
-        accept="image/*"
+        accept="image/*,video/mp4,video/webm"
         multiple
         hidden
         onChange={(e) => {
@@ -603,7 +604,7 @@ function ProductsTab() {
             className="flex items-center gap-4 border-b border-[#fde2e3]/50 p-3 last:border-0 hover:bg-[#fde2e3]/15"
           >
             <div className="h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-[#fdeee6]/60">
-              {p.image && <img src={p.image} alt="" className="h-full w-full object-cover" />}
+              {p.image && <Media src={p.image} alt="" className="h-full w-full object-cover" />}
             </div>
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium text-[#1a2560]">{p.name}</p>
@@ -726,7 +727,7 @@ function NewSubForm({ catSlug }: { catSlug: string }) {
               checked={picked.includes(p.id)}
               onChange={(e) => setPicked(e.target.checked ? [...picked, p.id] : picked.filter((x) => x !== p.id))}
             />
-            <img src={p.image} alt="" className="h-9 w-7 rounded object-cover" />
+            <Media src={p.image} alt="" className="h-9 w-7 rounded object-cover" />
             <span className="truncate">{p.name}</span>
             <span className="ml-auto text-[0.62rem] text-[#1a2560]/45 truncate max-w-[9rem]">{p.subcategory ?? ""}</span>
           </label>
@@ -825,7 +826,7 @@ function CategoriesTab() {
           <div key={c.slug} className="rounded-2xl bg-white/60 ring-1 ring-[#f7a1a6]/30 overflow-hidden">
             <div className="flex items-center gap-4 p-3">
               <div className="h-14 w-20 shrink-0 overflow-hidden rounded-xl bg-[#fdeee6]/60">
-                {c.image && <img src={c.image} alt="" className="h-full w-full object-cover" />}
+                {c.image && <Media src={c.image} alt="" className="h-full w-full object-cover" />}
               </div>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-[#1a2560]">{c.name}</p>
@@ -1099,7 +1100,7 @@ function SettingsTab() {
         "Link preview (WhatsApp, Facebook, Google)",
         "When you send your website link to someone, this banner picture appears with it. It is made from the Banner photo above and refreshes every time you press Publish. WhatsApp remembers old previews for a while, so a changed picture can take some time to show for links already shared.",
         <div className="grid gap-3">
-          <img
+          <Media
             src={`${storagePublicUrl("og/share.jpg")}?v=${shareBust}`}
             alt=""
             className="w-full max-w-md rounded-xl ring-1 ring-[#f7a1a6]/30 bg-[#fdeee6]/40 aspect-[1200/630] object-cover"

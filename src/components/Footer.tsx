@@ -4,6 +4,7 @@ import { FacebookIcon, InstagramIcon, PinterestIcon, TikTokIcon, YouTubeIcon, Wh
 import { waLink, telHref, socialUrl, handleLabel } from "../utils/contact";
 import { useRouter, Link } from "../router";
 import { useCatalog } from "../catalog";
+import Media from "./Media";
 
 export default function Footer() {
   const [email, setEmail] = useState("");
@@ -94,7 +95,7 @@ export default function Footer() {
                       title={label}
                       className={`grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-[#f7a1a6]/30 hover:bg-[#fde2e3] hover:scale-110 transition ${own ? "p-2" : "text-[#d9101f]"}`}
                     >
-                      {own ? <img src={own} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" /> : <Icon />}
+                      {own ? <Media src={own} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" /> : <Icon />}
                     </a>
                   );
                 })}
@@ -114,7 +115,7 @@ export default function Footer() {
                       className="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-white p-2 ring-1 ring-[#f7a1a6]/30 hover:bg-[#fde2e3] hover:scale-110 transition"
                     >
                       {l.icon ? (
-                        <img src={l.icon} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                        <Media src={l.icon} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                       ) : (
                         <span className="text-sm font-medium text-[#d9101f]">{(l.label || "•").slice(0, 1).toUpperCase()}</span>
                       )}

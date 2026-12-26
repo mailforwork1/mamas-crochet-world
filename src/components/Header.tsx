@@ -4,6 +4,7 @@ import { BagIcon, HeartIcon, SearchIcon } from "./Icons";
 import { useRouter, Link } from "../router";
 import { useStore } from "../store";
 import { useCatalog } from "../catalog";
+import Media from "./Media";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -66,7 +67,7 @@ export default function Header() {
                       onClick={() => { setMenuOpen(false); }}
                       className="group flex items-center gap-3 rounded-xl p-2 hover:bg-[#fde2e3]/30 text-left"
                     >
-                      <img src={c.image} alt="" className="h-11 w-11 rounded-lg object-cover shrink-0" />
+                      <Media src={c.image} alt="" className="h-11 w-11 rounded-lg object-cover shrink-0" />
                       <div className="min-w-0">
                         <p className="text-sm font-serif text-[#1a2560] group-hover:text-[#d9101f] leading-tight truncate">
                           {c.short}

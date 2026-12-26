@@ -2,6 +2,7 @@ import { HeartIcon } from "./Icons";
 import { Link } from "../router";
 import { useStore } from "../store";
 import { formatPrice } from "../utils/cn";
+import Media from "./Media";
 
 export type Product = {
   id: string;
@@ -23,7 +24,7 @@ export default function ProductCard({ product, priority = false }: { product: Pr
       <div className="relative overflow-hidden rounded-[28px] bg-[#fdeee6]/40 ring-1 ring-[#f7a1a6]/20">
         <Link to={to} aria-label={`View ${product.name}`} className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-[#f27c84]">
           <div className="aspect-[4/5] overflow-hidden">
-            <img
+            <Media
               src={product.image}
               alt={`${product.name} — handmade crochet`}
               width={640}

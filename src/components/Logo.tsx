@@ -1,4 +1,5 @@
 import { useCatalog } from "../catalog";
+import Media from "./Media";
 
 type LogoProps = {
   /** Height of the logo in px (the logo is square, so width matches). */
@@ -18,7 +19,7 @@ export default function Logo({ size = 72, lazy = false }: LogoProps) {
   const src = custom ? settings.logoUrl : size <= 100 ? "/logo-sm.webp" : "/logo.webp";
 
   return (
-    <img
+    <Media
       src={src}
       alt={`${settings.siteName} — Handmade`}
       width={size}

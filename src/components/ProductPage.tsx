@@ -4,11 +4,13 @@ import { useStore } from "../store";
 import { useCatalog } from "../catalog";
 import { useSeo, productLd, organizationLd } from "../seo";
 import { waLink } from "../utils/contact";
+import { stillOf } from "../utils/media";
 import ProductCard from "./ProductCard";
 import ProductReviews from "./ProductReviews";
 import { useReviews } from "../reviews";
 import { HeartIcon, HookIcon, LeafIcon, SparkleIcon, WhatsAppIcon } from "./Icons";
 import { formatPrice } from "../utils/cn";
+import Media from "./Media";
 
 const Chevron = ({ dir }: { dir: "l" | "r" }) => (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -53,7 +55,7 @@ export default function ProductPage({ id }: { id: string }) {
     title: product ? `${product.name} | Handmade Crochet ${type} in Pakistan | ${settings.siteName}` : `Product not found | ${settings.siteName}`,
     description: product ? shortDesc : settings.seoDescription,
     path: `/product/${id}`,
-    image: product?.image,
+    image: stillOf([product?.image, ...(product?.gallery ?? [])]) ?? "/og-image.jpg",
     type: "product",
     noindex: !product,
     jsonLd: product ? [...productLd(product, settings, reviews), organizationLd(settings)] : [],
@@ -129,7 +131,7 @@ export default function ProductPage({ id }: { id: string }) {
         <div className="lg:col-span-7 lg:sticky lg:top-28 lg:self-start">
           <div className="relative overflow-hidden rounded-[32px] bg-[#fdeee6]/50 ring-1 ring-white shadow-[0_30px_80px_-40px_rgba(217,16,31,0.35)]">
             <button type="button" onClick={() => setZoom(true)} aria-label="Enlarge photo" className="block w-full cursor-zoom-in">
-              <img
+              <Media
                 key={gallery[active]}
                 src={gallery[active]}
                 alt={`${product.name} — handmade crochet, photo ${active + 1}`}
@@ -175,7 +177,7 @@ export default function ProductPage({ id }: { id: string }) {
                     i === active ? "ring-2 ring-[#d9101f] ring-offset-2 ring-offset-[#fffaf6]" : "ring-1 ring-[#f7a1a6]/40 opacity-80 hover:opacity-100"
                   }`}
                 >
-                  <img src={g} alt="" loading="lazy" decoding="async" width={64} height={80} className="h-full w-full object-cover" />
+                  <Media src={g} alt="" loading="lazy" decoding="async" width={64} height={80} className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>
@@ -373,7 +375,7 @@ export default function ProductPage({ id }: { id: string }) {
               <button type="button" aria-label="Next photo" onClick={(e) => { e.stopPropagation(); go(active + 1); }} className="absolute right-4 grid h-11 w-11 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25"><Chevron dir="r" /></button>
             </>
           )}
-          <img src={gallery[active]} alt={product.name} className="max-h-[90vh] max-w-full rounded-2xl object-contain" onClick={(e) => e.stopPropagation()} />
+          <Media src={gallery[active]} alt={product.name} className="max-h-[90vh] max-w-full rounded-2xl object-contain" onClick={(e) => e.stopPropagation()} />
         </div>
       )}
     </div>
